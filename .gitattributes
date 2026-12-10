@@ -1,0 +1,4 @@
+*.scan -text
+*.hwpx binary
+*.pptx binary
+*.xlsx binary

@@ -1,0 +1,21 @@
+{
+ "format": "mock-scan-v1",
+ "vehicle": "CP-1007",
+ "pages": [
+  {
+   "number": 1,
+   "heading": "기본 정보",
+   "image_b64": "tAAAAOyEseuKpcK37IOB7YOc7KCQ6rKA6riw66Gd67aAIENQLTEwMDcg64uk7JioIOyKpO2FlAAAAEVWIDIwMjLrhYTsi50uIOygkOqygOydvCAyMDI3LTAyLTIwLiDso7ztlonqsbDrpqwgNDEsMjAwa23snbTrqbAg7KO87ZaJ6rGw66asIOyDge2DnOuKlCDsoJXsg4HsnbTri6QuIOy5qOyImCDtnZTsoIHsnYAg7JeG64ukLuyEseuKpcK37IOB7YOc7KCQ6rKA6riw66Gd67aAIENQLTEwMDcg64uk7JioIOyKpO2FlOudvEVWIDIwMjLrhYTsi50uIOygkOqygOydvCAyMDI3LTAyLTIwLiDso7ztlonqsbDrpqwgNDEsMjAwa23snbTrqbAg7KO87ZaJ6rGw66asIOyDge2DnOuKlCDsoJXsg4HsnbTri6QuIOy5qOyImCAAAADsoIHsnYAg7JeG64ukLg=="
+  },
+  {
+   "number": 2,
+   "heading": "외판·골격",
+   "image_b64": "uAAAAENQLTEwMDcg6rWQAAAAKFgpOiDrkqTrspTtjbwsIO2KuOugge2BrOumrOuTnC4g7YyQ6riIwrfsmqnsoJEoVyk6IOumrOyWtO2MqOuEkC4gQ1AtMTAwNyDsgqzqs6Ag7J2066ClIO2MkOygleydgCDsgqzqs6Ao6rOo6rKpIOyImOumrCnsnbTrqbAg66as7Ja07Yyo64SQIO2MkOq4iCDsiJjrpqwg7J2066Cl7J20IOyeiOuLpC5DUC0xMDA3IOq1kO2ZmChYKTog65Kk67KU7Y28LCDtirjroIHtgazrpqzrk5wuIO2MkOq4iMK37Jqp7KCRKFcpOiDrpqzslrTtjKjrhJAuIENQLTEwMDcg7IKs6rOgIOydtOugpSDtjJDsoJXsnYAg7IKs6rOgKAAAAOqyqSDsiJjrpqwp7J2066mwIOumrOyWtO2MqOuEkCDtjJDquIgg7IiY66asIOydtOugpeydtCDsnojri6Qu"
+  },
+  {
+   "number": 3,
+   "heading": "고전압 배터리",
+   "image_b64": "ewAAAENQLTEwMDcg6rOg7KCE7JWVIOuwsO2EsOumrCBTT0jripQgOTEl66GcIOyWke2YuO2VmOuLpC4g6riJ7IaNIOy2qeyghCDspJEg7Lap7KCEIOqyveqzoOuTseydtCDsvJzsp4Qg7J2066Cl7J20IDHtmowg7J6IAAAALkNQLTEwMDcg6rOg7KCE7JWVIOuwsO2EsOumrCBTT0jripQgOTEl66GcIOyWke2YuO2VmOuLpC4g6riJ7IaNIOy2qeyghCDspJEg7Lap7KCEIOqyveqzoOuTseydtCDsvJzsp4Qg7J2066Cl7J20IDHtmowg7J6IAAAALg=="
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "format": "mock-scan-v1",
+ "vehicle": "CP-1003",
+ "pages": [
+  {
+   "number": 1,
+   "heading": "기본 정보",
+   "image_b64": "xQAAAOyEseuKpcK37IOB7YOc7KCQ6rKA6riw66Gd67aAIENQLTEwMDMg7ZWc6rKwIOyVhOumrOyVhCAyMDIx64WE7IudLiDsoJDqsoDsnbwgMjAyNy0wMi0xNC4g7KO87ZaJ6rGwAAAAIDExMiw0MDBrbSjqs4TquLDtjJAg7ZGc7IucKeydtOupsCDso7ztlonqsbDrpqwg7IOB7YOc64qUIOygleyDgeydtOuLpC4g7Lmo7IiYIO2dlOyggeydgCDsl4bri6Qu7ISx64qlwrfsg4Htg5zsoJAAAADquLDroZ3rtoAgQ1AtMTAwMyDtlZzqsrAg7JWE66as7JWEIDIwMjHrhYTsi50uIOygkOqygOydvCAyMDI3LTAyLTE0LiDso7ztlonqsbDrpqwgMTEyLDQwMGttKOqzhOq4sO2MkCDtkZzsi5wp7J2066mwIOyjvO2WieqxsOumrCDsg4Htg5zripQg7KCV7IOB7J2064ukLiDsuajsiJgg7Z2U7KCB7J2AIOyXhuuLpC4="
+  },
+  {
+   "number": 2,
+   "heading": "외판·골격",
+   "image_b64": "rQAAAENQLTEwMDMg6rWQ7ZmYKFgpOiDtm4Trk5wsIOyVnu2cgOuNlCjsoowpLiDtjJDquIjCt+yaqeygkShXKTog7JWe64+E7Ja0KOyijCkuIOqzqOqyqSDshpDsg4HsnYAg7JeG64ukLiBDUC0xMDAzIOyCrOqzoCDsnbTroKUg7YyQ7KCV7J2AIOuLqOyInCDqtZDtmZgo6rOo6rKpIOustOyCrOqzoCnsnbTri6QuQ1AtMTAwMyDqtZDtmZgoWCk6IO2bhOuTnCwg7JWe7ZyA642UKOyijCkuIO2MkOq4iMK37Jqp7KCRKFcpOiDslZ7rj4TslrQo7KKMKS4g6rOo6rKpIOyGkOyDgeydgCDsl4bri6QuIENQLTEwMDMg7IKs6rOgIOydtOugpSDtjJDsoJXsnYAg64uo7IicIOq1kO2ZmCjqs6jqsqkg66y07IKs6rOgKeydtOuLpC4="
+  },
+  {
+   "number": 3,
+   "heading": "주요 장치·특기사항",
+   "image_b64": "xQAAAENQLTEwMDMg7JeU7KeEIAAAAOydvCDriITsnKAAAAAg66+47IS47ZWY64ukLiDrs4Dsho0AAAAgAAAA7YOc64qUIOyWke2YuO2VmOuLpC4g7Yq56riwAAAA7ZWtOiAAAAAAAADtjowAAAAgAAAA7L2cKFJDLTIwMjUtMDE0KeydtCAAAADsobDsuZggAAAA7YOc66GcIO2ZleyduAAAAOyWtCAAAADrp6Qg7KCEIOyhsAAAAAAAACDqtozqs6DtlZzri6QuQ1AtMTAwMyDsl5QAAAAg7Jik7J28IOuIhOycoAAAACDrr7gAAADtlZgAAAAuIOuzgOyGjeq4sCDsg4EAAADripQg7JaRAAAA7ZWYAAAALiDtirnquLAAAAAAAAA6IAAAAOujjO2OjO2UhCDrpqzsvZwoUkMtMjAyNS0wMTQp7J20IAAAAOyhsOy5mCDsg4Htg5wAAAAgAAAA7J2465CYAAAAIAAAAOunpCDsoIQg7KGw7LmY66W8IOq2jOqzoO2VnOuLpC4="
+  }
+ ]
+}

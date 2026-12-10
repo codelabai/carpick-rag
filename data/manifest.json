@@ -1,0 +1,162 @@
+{
+  "documents": [
+    {
+      "doc_id": "LST-2027Q1",
+      "title": "2027년 1분기 매물대장",
+      "category": "매물",
+      "date": "2027-03-01",
+      "path": "listings/listing_2027Q1.xlsx",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "CST-PURCHASE",
+      "title": "매입 원가 대장",
+      "category": "원가",
+      "date": "2027-03-01",
+      "path": "listings/purchase_cost.xlsx",
+      "roles": [
+        "appraiser"
+      ]
+    },
+    {
+      "doc_id": "INS-CP1003",
+      "title": "성능·상태점검기록부 CP-1003",
+      "category": "성능점검",
+      "date": "2027-02-14",
+      "path": "inspections/CP-1003.scan",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "INS-CP1007",
+      "title": "성능·상태점검기록부 CP-1007",
+      "category": "성능점검",
+      "date": "2027-02-20",
+      "path": "inspections/CP-1007.scan",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "INS-CP1012",
+      "title": "성능·상태점검기록부 CP-1012",
+      "category": "성능점검",
+      "date": "2027-03-02",
+      "path": "inspections/CP-1012.scan",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "RCL-NOTICE",
+      "title": "리콜 공지 게시판",
+      "category": "리콜",
+      "date": "2027-03-05",
+      "path": "recalls/recall_notices.html",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "MNT-HISTORY",
+      "title": "매물 정비이력",
+      "category": "정비",
+      "date": "2027-03-05",
+      "path": "maintenance/service_history.md",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "EDU-PARTS",
+      "title": "평가사 정비 교육 자료",
+      "category": "교육",
+      "date": "2027-01-20",
+      "path": "training/parts_training.pptx",
+      "roles": [
+        "appraiser"
+      ]
+    },
+    {
+      "doc_id": "RULE-DEPREC",
+      "title": "중고차 감가 산정 기준",
+      "category": "규정",
+      "date": "2027-01-01",
+      "path": "rules/depreciation_rule.hwpx",
+      "roles": [
+        "appraiser"
+      ]
+    },
+    {
+      "doc_id": "RULE-DISCLOSE",
+      "title": "성능상태 고지 준칙",
+      "category": "규정",
+      "date": "2027-01-01",
+      "path": "rules/disclosure_rule.md",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "RULE-WARRANTY",
+      "title": "인증 중고차 보증 규정",
+      "category": "규정",
+      "date": "2027-01-01",
+      "path": "rules/warranty.md",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "SPEC-MODELS",
+      "title": "차종 제원 요약",
+      "category": "제원",
+      "date": "2027-01-10",
+      "path": "specs/model_specs.md",
+      "roles": [
+        "appraiser",
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "CS-MANUAL",
+      "title": "고객 상담 응대 매뉴얼",
+      "category": "상담",
+      "date": "2027-02-01",
+      "path": "cs/cs_manual.md",
+      "roles": [
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "CS-LOG",
+      "title": "고객 상담 기록 2027-03",
+      "category": "상담",
+      "date": "2027-03-28",
+      "path": "cs/consult_log.md",
+      "roles": [
+        "counselor"
+      ]
+    },
+    {
+      "doc_id": "QA-AUDIT",
+      "title": "2027년 1분기 품질감사 보고서",
+      "category": "감사",
+      "date": "2027-03-31",
+      "path": "audit/qa_audit_2027Q1.md",
+      "roles": []
+    }
+  ],
+  "note": "roles 에 없는 역할은 문서를 볼 수 없다. 품질감사(auditor)는 감사 목적으로 전체를 열람한다."
+}
