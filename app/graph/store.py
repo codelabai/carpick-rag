@@ -90,21 +90,21 @@ class KnowledgeGraph:
                 keep |= {x for e in edges if e.src in keep or e.dst in keep for x in (e.src, e.dst)}
             edges = [e for e in edges if e.src in keep and e.dst in keep]
         nodes = {x for e in edges for x in (e.src, e.dst)} | keep
-        style = {"Vehicle": ("#ff6b2c", "box"), "Model": ("#1f3b57", "ellipse"), "Maker": ("#5b6b7c", "ellipse"),
-                 "Part": ("#2a9d8f", "component"), "Recall": ("#d62839", "octagon")}
+        style = {"Vehicle": ("#0b6b46", "box"), "Model": ("#0b5cad", "ellipse"), "Maker": ("#4a525c", "ellipse"),
+                 "Part": ("#c2620a", "component"), "Recall": ("#d7262e", "octagon")}
         hl = highlight or set()
         lines = ['digraph G { rankdir=LR; bgcolor="transparent"; size="9,5.5"; ratio=compress; nodesep=0.25; ranksep=0.5; node [fontname="sans-serif", fontsize=11, style=filled, fontcolor=white]; edge [fontname="sans-serif", fontsize=9, color="#8a94a6", fontcolor="#5b6b7c"];']
         for nid in sorted(nodes):
             label = nid.split(":", 1)[0]
             color, shape = style.get(label, ("#888", "ellipse"))
-            pen = ', penwidth=3, color="#ffb703"' if nid in hl else ""
+            pen = ', penwidth=3, color="#ffc72c"' if nid in hl else ""
             lines.append(f'"{nid}" [label="{nid.split(":", 1)[1]}", fillcolor="{color}", shape={shape}{pen}];')
         seen = set()
         for e in edges:
             if (e.src, e.type, e.dst) in seen:
                 continue
             seen.add((e.src, e.type, e.dst))
-            bold = ', color="#ffb703", penwidth=2.2' if e.src in hl and e.dst in hl else ""
+            bold = ', color="#ffc72c", penwidth=2.2' if e.src in hl and e.dst in hl else ""
             lines.append(f'"{e.src}" -> "{e.dst}" [label="{e.type}"{bold}];')
         return "\n".join(lines) + "\n}"
 

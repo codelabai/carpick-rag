@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>carpick-rag — 중고차 검차 데스크 지식 챗봇 | 0조 포트폴리오</title>
 <meta name="description" content="중고차 평가사·상담원용 RAG. GraphRAG(Text2Cypher)·스캔 OCR 폴백·OAuth 2.1+PKCE+OIDC·권한 3겹. 골든셋 25/25, Ragas 게이트 통과, 유출 0건, pytest 56개.">
+<link rel="icon" type="image/png" href="ui/assets/favicon.png">
+<link rel="icon" type="image/svg+xml" href="ui/assets/mark.svg">
+<link rel="apple-touch-icon" href="ui/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
-:root{--bg:#f2efe9;--panel:#fff;--ink:#1d2733;--sub:#5b6b7c;--line:#dcd6cc;--orange:#ff6b2c;--teal:#1f8a70;--red:#d62839;--amber:#f4a259;--navy:#1f3b57}
+:root{--bg:#eceef0;--panel:#fff;--ink:#1b1f24;--sub:#5d6670;--line:#d7dbe0;--orange:#0b6b46;--teal:#14a05d;--red:#d7262e;--amber:#ffc72c;--navy:#0b5cad;--yellow:#ffc72c;--asphalt:#23282e}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);
-  background-image:linear-gradient(rgba(29,39,51,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(29,39,51,.045) 1px,transparent 1px);background-size:28px 28px;line-height:1.6}
+  line-height:1.6}
 a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:20;background:rgba(242,239,233,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:var(--asphalt);border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--yellow) 0 34px,var(--asphalt) 34px 60px) 4}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{display:inline-flex;align-items:center;border:3px solid var(--ink);border-radius:7px;padding:1px 10px;background:#fff;font-weight:900;letter-spacing:.08em}
-.logo b{color:var(--orange)}
-nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}nav ul a{text-decoration:none;color:var(--sub)}nav ul a:hover{color:var(--orange)}
+.logo{display:inline-flex;align-items:center;gap:9px;border-radius:9px;padding:4px 14px 4px 6px;background:var(--orange);color:#fff;font-weight:900;letter-spacing:.08em;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 0 4px #fff}
+.logo b{color:var(--yellow)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}nav ul a{text-decoration:none;color:#c4ccd4}nav ul a:hover{color:var(--yellow)}
 @media(max-width:860px){nav ul{display:none}}
 section{padding:76px 0}
 .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin:0 0 8px}
@@ -105,7 +108,7 @@ footer{border-top:2px solid var(--ink);padding:28px 0;color:var(--sub);font-size
 </style>
 </head>
 <body>
-<nav><div class="wrap"><span class="logo">CAR<b>PICK</b></span>
+<nav><div class="wrap"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30"><polygon points="32,2 62,32 32,62 2,32" fill="#ffc72c" stroke="#1b1f24" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,6.5 57.5,32 32,57.5 6.5,32" fill="none" stroke="#1b1f24" stroke-width="1.6" stroke-linejoin="round"/><polygon points="16,39 16,33.5 19,30.5 24,29.2 28.3,23.5 39,23.5 44,29.2 48,30.6 49,33.5 49,39" fill="#1b1f24" stroke="#1b1f24" stroke-width="1" stroke-linejoin="round"/><polygon points="29.6,25.4 33,25.4 33,29 26.6,29" fill="#ffc72c"/><polygon points="35,25.4 38.4,25.4 41.6,29 35,29" fill="#ffc72c"/><circle cx="23" cy="39" r="4.2" fill="#1b1f24"/><circle cx="23" cy="39" r="1.6" fill="#ffc72c"/><circle cx="42" cy="39" r="4.2" fill="#1b1f24"/><circle cx="42" cy="39" r="1.6" fill="#ffc72c"/><rect x="20" y="45.5" width="8" height="2.0" rx="1" fill="#1b1f24"/><rect x="36" y="45.5" width="8" height="2.0" rx="1" fill="#1b1f24"/></svg><span>CAR<b>PICK</b></span></span>
 <ul><li><a href="#problem">문제</a></li><li><a href="#routes">세 갈래 경로</a></li><li><a href="#demo">시연</a></li><li><a href="#graph">GraphRAG</a></li>
 <li><a href="#quality">품질</a></li><li><a href="#challenges">도전</a></li><li><a href="#team">팀</a></li></ul>
 <a class="btn live" style="padding:7px 14px;box-shadow:3px 3px 0 var(--ink)" href="https://carpick-rag.streamlit.app" target="_blank" rel="noopener">라이브 ↗</a></div></nav>
@@ -279,7 +282,7 @@ footer{border-top:2px solid var(--ink);padding:28px 0;color:var(--sub);font-size
 <section id="gallery" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)"><div class="wrap">
   <p class="eyebrow">Screens</p><h2>실제 <em>화면</em></h2>
   <div class="gal">
-    <figure><img src="docs/images/01_login.png" alt="로그인" loading="lazy"><figcaption>사원증 로그인 — 직무별 열람 범위·scope</figcaption></figure>
+    <figure><img src="docs/images/01_login.png" alt="로그인" loading="lazy"><figcaption>랜딩 — 역할별 열람 범위·scope</figcaption></figure>
     <figure><img src="docs/images/02_chat_counselor.png" alt="상담 챗" loading="lazy"><figcaption>상담 챗 — 경로 배지·번호판·출처 카드</figcaption></figure>
     <figure><img src="docs/images/03_refusals.png" alt="거부" loading="lazy"><figcaption>거부 — OCR 검토 대기·권한 부족</figcaption></figure>
     <figure><img src="docs/images/04_trace.png" alt="검색 과정" loading="lazy"><figcaption>검색 과정 — ReAct 단계·채널별 순위</figcaption></figure>

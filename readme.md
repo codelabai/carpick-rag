@@ -1,3 +1,5 @@
+<p align="center"><img src="ui/assets/logo.svg" alt="CARPICK 로고" width="320"></p>
+
 # carpick-rag — 중고차 검차 데스크 지식 챗봇
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -77,7 +79,7 @@
 | **이오리** | 데이터 엔지니어 | ① 인입 | 가상 문서 15종(6개 형식), 공통 Element, OCR 폴백, 마스킹(차량번호), 청킹 4종 | `app/ingest/` `data/` |
 | **박미금** | 검색 엔지니어 | ②③ 검색·그래프 | 3채널 하이브리드, 리랭커, 그래프 스키마·추출 검증, Text2Cypher·Cypher 실행기 | `app/search/` `app/graph/` |
 | **홍기흥** | 백엔드 엔지니어 | ⑤ 보안·API | 인가 서버(PKCE·OIDC), PRM·step-up, 토큰 버킷, SSE·WebSocket, 배포 | `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가 | 검차 데스크 UI(차체 평면도·번호판·경고등), Ragas·보정·비교 실험, pytest 56개 | `ui/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가 | 상용 대시보드형 UI(상단 내비·팝오버·카드·말풍선·게이지·로고·파비콘), Ragas·보정·비교 실험, pytest 56개 | `ui/` `eval/` `tests/` |
 
 ---
 
@@ -101,7 +103,7 @@
 ```mermaid
 flowchart TB
     subgraph UI["Streamlit 검차 데스크 :8501"]
-        L[사원증 로그인] --- C[상담 챗] --- V[매물 점검] --- G[관계 그래프] --- T[검색 과정] --- Q[품질·감사]
+        L[랜딩·역할 선택 로그인] --- C[상담 챗] --- V[매물 점검] --- G[관계 그래프] --- T[검색 과정] --- Q[품질·감사]
     end
     subgraph AS["인가 서버 :8011"]
         A1[/authorize PKCE/] --> A2[/token RS256 + id_token/] --> A3[/jwks.json/]
@@ -172,6 +174,25 @@ sequenceDiagram
 | 평가 | 골든셋 25(유형 할당), Ragas 4지표, 게이트 0.85, 평가자 보정 kappa, 유출 검사 | 039~043 |
 
 Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매핑.md](docs/00_커리큘럼_Day_매핑.md)
+
+### 화면 디자인 — 상용 대시보드 + 도로 포인트
+
+화면 골격은 상용 SaaS 대시보드 문법(흰 표면, 얇은 테두리, 넉넉한 여백, 한 가지 주 버튼 색)을 따르고, 중고차·도로 주제는 **포인트로만** 씁니다. 주제를 과하게 칠하지 않아야 실제 업무 도구처럼 읽히기 때문입니다.
+
+| 영역 | 구성 | 도로 주제 포인트 |
+|---|---|---|
+| 상단 헤더 (스크롤 고정) | 야간 아스팔트 커맨드 바 · 브랜드 · 답변 경로 표지 4종 · 시스템 상태 · 원형 아바타 계정 메뉴(로그인 경로·요청 여유·로그아웃) | 고속도로 녹색 안내표지(제품명), 3구 신호등(상태), 노란 중앙선 + 흐르는 흰 차선 |
+| 로그인 | 랜딩 히어로(헤드라인·핵심 지표) + 역할 카드 3장 + 기능 4종 | 소실점 도로 일러스트와 그 위의 실제 화면 조각 카드 |
+| 상담 | 말풍선형 대화(사용자 오른쪽), 오른쪽 추천 질문·답변 경로 패널 | 답변 경로 배지 = 도로표지 아이콘(검색·그래프·도구·정책) |
+| 매물 점검 | 매물 상세 페이지형: 번호판·판매가·사양 6칸, 외판 상태, 리콜, 스캔 품질, 정비 이력, 시세 견적 | 검차 리프트 위 차체 평면도, 번호판 |
+| 관계 그래프 | 예시 질문 필(pill) + 결과 그래프 + 생성된 Cypher·결과표 | 그래프 노드 색 = 표지판 색 |
+| 검색 과정 | 출발 → 경유지 → 도착 타임라인 + 후보 순위표 | 내비 경로 안내 |
+| 품질·감사 | KPI 카드 4개 + 반원 게이지 4개 + 비교표 + 감사 로그 | 제한속도 85 표지(품질 게이트) |
+
+- 디자인 토큰: 배경 `#F5F6F8` · 테두리 `#E5E8EB` · 본문 `#191F28` · 브랜드 황색 `#FFC72C` · 주 버튼 아스팔트 잉크 · 상태색(초록·파랑·빨강·주황·보라)
+- 서체: Pretendard Variable, 그림자 3단계, 모서리 8/12/16/20px
+- Streamlit 위젯을 카드 안에 넣을 때는 `st.container(key="card_…")` 가 붙이는 `.st-key-card_*` 클래스로 스타일합니다(내부 클래스명에 의존하지 않음)
+- 로고·파비콘은 노란 마름모 주의표지 안의 자동차이며, `ui/assets/make_brand.py` 하나로 SVG·PNG를 같은 좌표에서 생성합니다.
 
 ---
 
@@ -327,7 +348,7 @@ carpick-rag/
 │  ├─ security/    ⑤ aserver(OAuth·OIDC) · pkce · oidc · tokens · ratelimit(토큰 버킷)     (홍기흥)
 │  ├─ main.py      리소스 API (PRM·step-up·SSE·WebSocket)                                 (홍기흥)
 │  ├─ domain.py    차종·부품·식별자 마스터 / config.py / buildsig.py
-├─ ui/             app.py(검차 데스크) · carviz.py(차체 평면도·번호판·경고등) · style.css    (최강남)
+├─ ui/             app.py(검차 데스크) · carviz.py(차체 평면도·도로표지 아이콘·게이지·히어로 일러스트) · style.css · assets/(로고·파비콘)    (최강남)
 ├─ eval/           golden.jsonl(25) · calibration.jsonl · ragas_lite · compare · run_eval   (최강남)
 ├─ tests/          pytest 56개                                                              (최강남)
 ├─ data/           make_data.py · manifest.json · raw/(15종: xlsx·scan·html·md·pptx·hwpx)   (이오리)
