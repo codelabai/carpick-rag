@@ -6,10 +6,10 @@ if not exist .venv\Scripts\python.exe (
   py -3.11 -m venv .venv
   .venv\Scripts\python -m pip install -r requirements.txt
 )
-if not exist evaleport.json .venv\Scripts\python -m eval.run_eval
+if not exist eval\report.json .venv\Scripts\python -m eval.run_eval
 start "carpick-rag AUTH" cmd /k ".venv\Scripts\python -m uvicorn app.security.aserver:app --port 8011"
 start "carpick-rag API" cmd /k ".venv\Scripts\python -m uvicorn app.main:app --port 8010"
 timeout /t 4 >nul
-start "carpick-rag UI" cmd /k ".venv\Scripts\python -m streamlit run uipp.py --server.port 8501"
+start "carpick-rag UI" cmd /k ".venv\Scripts\python -m streamlit run ui\app.py --server.port 8501"
 timeout /t 4 >nul
 start http://localhost:8501
