@@ -79,7 +79,7 @@
 | **이오리** | 데이터 엔지니어 | ① 인입 | 가상 문서 15종(6개 형식), 공통 Element, OCR 폴백, 마스킹(차량번호), 청킹 4종 | `app/ingest/` `data/` |
 | **박미금** | 검색 엔지니어 | ②③ 검색·그래프 | 3채널 하이브리드, 리랭커, 그래프 스키마·추출 검증, Text2Cypher·Cypher 실행기 | `app/search/` `app/graph/` |
 | **홍기흥** | 백엔드 엔지니어 | ⑤ 보안·API | 인가 서버(PKCE·OIDC), PRM·step-up, 토큰 버킷, SSE·WebSocket, 배포 | `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가 | 상용 대시보드형 UI(상단 내비·팝오버·카드·말풍선·게이지·로고·파비콘), Ragas·보정·비교 실험, pytest 56개 | `ui/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가 | '검차 베이' UI(검차 라인·작업자 출입증·계기판 경고등·BAY 메뉴·도로표지 경로, Tailwind 반응형), Ragas·보정·비교 실험, pytest 56개 | `ui/` `eval/` `tests/` |
 
 ---
 
@@ -93,8 +93,8 @@
 | 그래프 | 인메모리 그래프 + 표준 Cypher 부분집합 실행기 | 설치 없이 Text2Cypher 전 과정 실습, Neo4j 로 옮길 스크립트 제공 | Neo4j AuraDB |
 | 문서 파싱 | openpyxl + 표준 라이브러리(zipfile·xml·html.parser) | PPTX·HWPX 가 ZIP+XML 임을 직접 보여 줌 | Unstructured·Upstage |
 | 대화·캐시 | Redis (없으면 메모리, 같은 인터페이스) | TTL 세션·캐시 | - |
-| 화면 | Streamlit 1.68 + SVG·Graphviz | 차체 평면도·관계 그래프를 코드로 그림 | React |
-| 테스트 | pytest + TestClient + AppTest | 서버 없이 API·WebSocket·화면까지 | - |
+| 화면 | Streamlit 1.68 + Tailwind CSS 3.4(사전 빌드) + SVG·Graphviz | 차체 평면도·관계 그래프를 코드로 그림, 유틸리티 클래스로 반응형 카드 레이아웃 | React |
+| 테스트 | pytest + TestClient · Playwright(화면 캡처 점검) | 서버 없이 API·WebSocket, 화면은 실제 브라우저로 1440·900·390 폭 확인 | - |
 
 ---
 
@@ -103,7 +103,7 @@
 ```mermaid
 flowchart TB
     subgraph UI["Streamlit 검차 데스크 :8501"]
-        L[랜딩·역할 선택 로그인] --- C[상담 챗] --- V[매물 점검] --- G[관계 그래프] --- T[검색 과정] --- Q[품질·감사]
+        L[랜딩·출입증 로그인] --- C[상담 데스크] --- V[매물 점검] --- G[관계 그래프] --- D[지식 창고] --- T[검색 과정] --- Q[품질·감사]
     end
     subgraph AS["인가 서버 :8011"]
         A1[/authorize PKCE/] --> A2[/token RS256 + id_token/] --> A3[/jwks.json/]
@@ -175,24 +175,29 @@ sequenceDiagram
 
 Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매핑.md](docs/00_커리큘럼_Day_매핑.md)
 
-### 화면 디자인 — 상용 대시보드 + 도로 포인트
+### 화면 디자인 — '검차 베이(Inspection Bay)' 레이아웃
 
-화면 골격은 상용 SaaS 대시보드 문법(흰 표면, 얇은 테두리, 넉넉한 여백, 한 가지 주 버튼 색)을 따르고, 중고차·도로 주제는 **포인트로만** 씁니다. 주제를 과하게 칠하지 않아야 실제 업무 도구처럼 읽히기 때문입니다.
+질문 하나를 **차 한 대처럼 검차 라인에 올린다**는 콘셉트입니다. 상용 플랫폼 문법(고정 상단바·사이드바 메뉴·카드·히어로)을 따르되,
+정비소·도로 주제를 레이아웃 자체에 넣었습니다 — 검차 라인 5정거장, 작업자 출입증, 계기판 경고등, BAY 메뉴, 도로표지 경로 아이콘.
 
-| 영역 | 구성 | 도로 주제 포인트 |
-|---|---|---|
-| 상단 헤더 (스크롤 고정) | 야간 아스팔트 커맨드 바 · 브랜드 · 답변 경로 표지 4종 · 시스템 상태 · 원형 아바타 계정 메뉴(로그인 경로·요청 여유·로그아웃) | 고속도로 녹색 안내표지(제품명), 3구 신호등(상태), 노란 중앙선 + 흐르는 흰 차선 |
-| 로그인 | 랜딩 히어로(헤드라인·핵심 지표) + 역할 카드 3장 + 기능 4종 | 소실점 도로 일러스트와 그 위의 실제 화면 조각 카드 |
-| 상담 | 말풍선형 대화(사용자 오른쪽), 오른쪽 추천 질문·답변 경로 패널 | 답변 경로 배지 = 도로표지 아이콘(검색·그래프·도구·정책) |
-| 매물 점검 | 매물 상세 페이지형: 번호판·판매가·사양 6칸, 외판 상태, 리콜, 스캔 품질, 정비 이력, 시세 견적 | 검차 리프트 위 차체 평면도, 번호판 |
-| 관계 그래프 | 예시 질문 필(pill) + 결과 그래프 + 생성된 Cypher·결과표 | 그래프 노드 색 = 표지판 색 |
-| 검색 과정 | 출발 → 경유지 → 도착 타임라인 + 후보 순위표 | 내비 경로 안내 |
-| 품질·감사 | KPI 카드 4개 + 반원 게이지 4개 + 비교표 + 감사 로그 | 제한속도 85 표지(품질 게이트) |
+| 화면 | 구조 |
+|---|---|
+| 랜딩 | 고정 상단바(앵커 메뉴 · 시스템 상태) → 히어로(Unsplash 정비 사진 위 아스팔트 그라데이션, 떠 있는 번호판·그래프 경로·정지 카드) → **검차 라인**(입고 → 권한 검사 → 경로 선택 → 근거 확인 → 출고) → **작업자 출입증 3장**(반사띠·scope·할 수 있는 것/없는 것)으로 로그인 → 경로 4종 → 같은 질문, 다른 권한 표 → 인입 정비 공정(6형식·OCR) → 품질 지표 → 푸터 |
+| 본 화면 | 상단 고정 **계기판**(시스템 경고등 5개 · 계정 메뉴: scope·요청 여유·PKCE 단계·대화 지우기·로그아웃) · 왼쪽 출입증 + **BAY 메뉴 6개** + 내 권한 범위 · 가운데 작업 화면 · (상담 데스크) 오른쪽 추천 질문·경로 표지판·고지 의무 |
+| BAY 01 상담 데스크 | 말풍선 대화, 답변마다 도로표지 경로 배지 · CP-0000 번호판 · 인용 번호 · 근거 출처 · Text2Cypher · 토큰 비용. 거부는 정지 표지, 근거 없음은 주의 삼각형 |
+| BAY 02 매물 점검 | 위험 사선 띠가 붙은 매물 헤더(번호판·모델·판매가·사양 6칸) · **검차 리프트 위 차체 평면도**(교환 X · 판금 W) · 리콜 · 스캔 OCR 신뢰도(정지선 0.85) · 정비 이력 · 관계 그래프 · 추정 시세(pricing:read) |
+| BAY 03 관계 그래프 | 예시 질문 칩 → Text2Cypher → 결과 그래프 + 생성된 Cypher·결과표, Cypher 콘솔(읽기 전용 검사), 스키마·추출 검증 |
+| BAY 04 지식 창고 | (신규) `/documents` — 역할로 열람 가능한 문서 카드(형식·청크·문단 권한·마스킹·OCR 페이지·이미지 설명 필요), 분류 칩·제목 검색 |
+| BAY 05 검색 과정 | 출발 → 경유지 → 도착 경로 안내 + 3채널 후보 순위표 + 도구 결과 |
+| BAY 06 품질·감사 | KPI(제한속도 85 표지 = 품질 게이트) · 속도계 게이지 4개 · 비교 실험 탭 · 비용·보정 · 감사 로그 step-up |
+| 반응형 | Tailwind 그리드 + 셸 CSS — 1180px 아래에서 레일이 아래로, 920px 아래에서 사이드바가 위로(메뉴는 가로 칩), 640px 아래 한 줄. 1440 · 900 · 390 폭으로 확인 |
 
-- 디자인 토큰: 배경 `#F5F6F8` · 테두리 `#E5E8EB` · 본문 `#191F28` · 브랜드 황색 `#FFC72C` · 주 버튼 아스팔트 잉크 · 상태색(초록·파랑·빨강·주황·보라)
-- 서체: Pretendard Variable, 그림자 3단계, 모서리 8/12/16/20px
-- Streamlit 위젯을 카드 안에 넣을 때는 `st.container(key="card_…")` 가 붙이는 `.st-key-card_*` 클래스로 스타일합니다(내부 클래스명에 의존하지 않음)
-- 로고·파비콘은 노란 마름모 주의표지 안의 자동차이며, `ui/assets/make_brand.py` 하나로 SVG·PNG를 같은 좌표에서 생성합니다.
+| 자산 | 출처 |
+|---|---|
+| 글꼴 | 본문 SUIT Variable(눈누) · 제목 Black Han Sans · 숫자 Rajdhani · 번호판/코드 JetBrains Mono(Google Fonts) |
+| 아이콘 · 사진 | Font Awesome 6.7.2 Free · Unsplash(정비소·공구 벽·엔진·렌치 사진). 로고·파비콘은 노란 마름모 주의표지 안의 자동차(`ui/assets/make_brand.py`) |
+| 스타일 | Tailwind CSS 3.4(`ui/tailwind.css` 를 미리 빌드해 커밋 — Cloud 에 Node 불필요) + `ui/theme.css`(Streamlit 위젯·도로표지·번호판·출입증·검차 라인) |
+| 색 | 아스팔트 `#11161D` · 주의표지 황색 `#FFC72C`(브랜드) · 고속도로 녹색 `#0B6B46`(주 버튼) · 경로색 검색 코발트 · 그래프 녹색 · 도구 주황 · 정책 빨강 |
 
 ---
 
@@ -221,8 +226,8 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 - **검증**: `test_cache_hit_and_role_isolation` — 같은 역할은 적중, 다른 역할은 미적중.
 
 ### 5) 화면 갱신 한 번에 23초 — 홍기흥
-- **원인**: Windows 에서 `localhost` 가 IPv6(::1)를 먼저 시도하고, 서버는 127.0.0.1 에만 열려 있어 호출마다 수 초씩 지연. 탭 5개가 매번 API 를 부르므로 누적.
-- **해결**: 기본 주소를 `127.0.0.1` 로. **검증**: AppTest 로그인 왕복 23.0초 → 4.6초.
+- **원인**: Windows 에서 `localhost` 가 IPv6(::1)를 먼저 시도하고, 서버는 127.0.0.1 에만 열려 있어 호출마다 수 초씩 지연. 화면이 메뉴마다 API 를 부르므로 누적.
+- **해결**: 기본 주소를 `127.0.0.1` 로. **검증**: 로그인 왕복 23.0초 → 4.6초.
 
 ---
 
@@ -326,6 +331,7 @@ py -3.11 -m venv .venv
 .venv\Scripts\python -m uvicorn app.security.aserver:app --port 8011   # 터미널 1: 인가 서버
 .venv\Scripts\python -m uvicorn app.main:app --port 8010               # 터미널 2: API
 .venv\Scripts\python -m streamlit run ui/app.py                         # 터미널 3: 화면
+npm install && npm run build:css                                         # ui/*.py 의 Tailwind 클래스를 바꿨을 때만
 ```
 
 - 화면만 실행해도 두 서버가 자식 프로세스로 자동 기동됩니다(`boot_api()`).
@@ -348,7 +354,8 @@ carpick-rag/
 │  ├─ security/    ⑤ aserver(OAuth·OIDC) · pkce · oidc · tokens · ratelimit(토큰 버킷)     (홍기흥)
 │  ├─ main.py      리소스 API (PRM·step-up·SSE·WebSocket)                                 (홍기흥)
 │  ├─ domain.py    차종·부품·식별자 마스터 / config.py / buildsig.py
-├─ ui/             app.py(검차 데스크) · carviz.py(차체 평면도·도로표지 아이콘·게이지·히어로 일러스트) · style.css · assets/(로고·파비콘)    (최강남)
+├─ ui/             app.py(부팅·라우터) · cr_public(랜딩) · cr_shell(셸·상담) · cr_pages(BAY 02~06) · cr_client(API·OAuth·SSE)
+│                  cr_components(도로표지·번호판·평면도·속도계) · theme.css · tailwind.* · assets/(로고·파비콘)    (최강남)
 ├─ eval/           golden.jsonl(25) · calibration.jsonl · ragas_lite · compare · run_eval   (최강남)
 ├─ tests/          pytest 56개                                                              (최강남)
 ├─ data/           make_data.py · manifest.json · raw/(15종: xlsx·scan·html·md·pptx·hwpx)   (이오리)

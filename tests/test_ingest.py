@@ -1,6 +1,4 @@
 """Day024~029: 문서 6종 파싱(공통 Element), OCR 폴백, 마스킹, 청킹 4종, 문단 권한"""
-from pathlib import Path
-
 from app.config import settings
 from app.ingest import chunking
 from app.ingest.masking import mask_pii

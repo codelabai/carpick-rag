@@ -7,3 +7,4 @@ data/index/
 .api_boot.log
 _tmp/
 .pip.log
+node_modules/

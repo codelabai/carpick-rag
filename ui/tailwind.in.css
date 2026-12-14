@@ -1,0 +1,14 @@
+/* carpick-rag Tailwind 입력 — 전역 리셋(preflight) 없이 components·utilities 만 생성한다. 빌드: npm run build:css */
+@tailwind base;        /* preflight 는 꺼져 있어 --tw-* 변수 기본값만 나온다(transform·ring·shadow 유틸리티에 필요) */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .cr-eyebrow { @apply inline-flex items-center gap-2 text-[.72rem] font-extrabold uppercase tracking-[.2em] text-hwy; }
+  .cr-title { @apply font-display font-normal tracking-tight text-ink; }
+  .cr-card { @apply rounded-2xl border border-solid border-line bg-white p-5 shadow-soft; }
+  .cr-pill { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[.72rem] font-bold leading-5; }
+  .cr-th { @apply whitespace-nowrap border-0 border-b border-solid border-line bg-paper px-3 py-2 text-left text-[.72rem] font-bold uppercase tracking-wide text-sub; }
+  .cr-td { @apply border-0 border-b border-solid border-cloud px-3 py-2.5 align-top text-[.82rem] text-ink-2 [word-break:keep-all]; }
+  .cr-ico { @apply inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl text-base; }
+}

@@ -1,321 +1,307 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>carpick-rag — 중고차 검차 데스크 지식 챗봇 | 0조 포트폴리오</title>
-<meta name="description" content="중고차 평가사·상담원용 RAG. GraphRAG(Text2Cypher)·스캔 OCR 폴백·OAuth 2.1+PKCE+OIDC·권한 3겹. 골든셋 25/25, Ragas 게이트 통과, 유출 0건, pytest 56개.">
+<meta name="description" content="중고차 평가사·상담원을 위한 사내 지식 RAG. 6형식 문서(스캔 OCR 포함), 권한 3겹, Text2Cypher GraphRAG, 감가 계산 도구, 이력 은폐 거부. 골든셋 25/25, Ragas 게이트 통과, 유출 0건, pytest 56개.">
 <link rel="icon" type="image/png" href="ui/assets/favicon.png">
 <link rel="icon" type="image/svg+xml" href="ui/assets/mark.svg">
 <link rel="apple-touch-icon" href="ui/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<!-- 글꼴: SUIT(눈누) · Black Han Sans·Rajdhani·JetBrains Mono(구글) / 아이콘: Font Awesome Free / 사진: Unsplash / 스타일: Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { ink: { DEFAULT: "#0F141A", 2: "#2B3442" }, sub: "#5B6577", muted: "#94A0B4", line: "#E4E7EC", paper: "#F4F5F7", cloud: "#EDF0F3",
+      asphalt: { DEFAULT: "#11161D", 2: "#19202A", 3: "#252E3A" },
+      hazard: { DEFAULT: "#FFC72C", dark: "#D99E00", soft: "#FFF5D6", deep: "#6B4D00" },
+      hwy: { DEFAULT: "#0B6B46", dark: "#07502F", soft: "#E2F2EA", bright: "#12A36A" },
+      cobalt: { DEFAULT: "#2E6BD9", soft: "#EAF1FD" }, flare: { DEFAULT: "#F06A1D", soft: "#FFF0E6" },
+      stop: { DEFAULT: "#D7262E", soft: "#FDECEC" }, grape: { DEFAULT: "#7A5AF8", soft: "#F0ECFE" } },
+    fontFamily: { sans: ['"SUIT Variable"', "system-ui", "sans-serif"], display: ['"Black Han Sans"', '"SUIT Variable"', "sans-serif"],
+      num: ['"Rajdhani"', "sans-serif"], mono: ['"JetBrains Mono"', "monospace"] },
+    boxShadow: { soft: "0 1px 2px rgba(15,20,26,.04), 0 4px 16px rgba(15,20,26,.06)", lift: "0 30px 60px -24px rgba(15,20,26,.5)" },
+  } }
+};
+</script>
 <style>
-:root{--bg:#eceef0;--panel:#fff;--ink:#1b1f24;--sub:#5d6670;--line:#d7dbe0;--orange:#0b6b46;--teal:#14a05d;--red:#d7262e;--amber:#ffc72c;--navy:#0b5cad;--yellow:#ffc72c;--asphalt:#23282e}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);
-  line-height:1.6}
-a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:20;background:var(--asphalt);border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--yellow) 0 34px,var(--asphalt) 34px 60px) 4}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{display:inline-flex;align-items:center;gap:9px;border-radius:9px;padding:4px 14px 4px 6px;background:var(--orange);color:#fff;font-weight:900;letter-spacing:.08em;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 0 4px #fff}
-.logo b{color:var(--yellow)}
-nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}nav ul a{text-decoration:none;color:#c4ccd4}nav ul a:hover{color:var(--yellow)}
-@media(max-width:860px){nav ul{display:none}}
-section{padding:76px 0}
-.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin:0 0 8px}
-h2{font-size:34px;line-height:1.25;margin:0 0 12px;letter-spacing:-.02em}h2 em{font-style:normal;color:var(--orange)}
-.lead{color:var(--sub);font-size:16.5px;max-width:760px;margin:0 0 30px}
-/* hero */
-.hero{padding:64px 0 40px}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:center}
-@media(max-width:960px){.hero-grid{grid-template-columns:1fr}}
-.hero h1{font-size:50px;line-height:1.14;margin:12px 0 16px;letter-spacing:-.03em;font-weight:900}.hero h1 em{font-style:normal;color:var(--orange)}
-.hero p{font-size:17px;color:var(--sub);margin:0 0 24px}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:12px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:.15s}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
-.btn.live{background:var(--orange);color:#fff}.btn.ghost{background:#fff}
-.lamps{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.lamp{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px 6px 9px}
-.lamp i{width:13px;height:13px;border-radius:50%;background:#2ec27e;box-shadow:0 0 9px #2ec27e}
-.lamp b{font-size:18px;font-weight:900}.lamp span{font-size:12px;color:var(--sub)}
-.shot{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
-.shot img{display:block;width:100%}
-/* plate */
-.plate{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:1px 8px 1px 4px;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:14px}
-.plate:before{content:"";width:6px;height:14px;background:var(--navy);border-radius:2px}
-/* cards */
-.g4{grid-template-columns:repeat(4,1fr)!important}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-@media(max-width:860px){.grid3,.grid2,.g4{grid-template-columns:1fr!important}}
-.card{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;box-shadow:5px 5px 0 var(--ink)}
-.card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:var(--sub);font-size:14.5px}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 9px;color:#fff;margin-bottom:10px}
-.t-search{background:var(--navy)}.t-graph{background:var(--orange)}.t-tool{background:var(--teal)}.t-policy{background:var(--red)}
-.formats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}@media(max-width:860px){.formats{grid-template-columns:repeat(2,1fr)}}
-.fmt{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-.fmt b{display:block;font-size:20px;font-weight:900;font-family:ui-monospace,Consolas,monospace}.fmt span{font-size:12.5px;color:var(--sub)}
-.fmt small{display:block;font-size:11.5px;color:var(--orange);font-weight:700;margin-top:4px}
-/* demo */
-.roles{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.role{cursor:pointer;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px}
-.role i{width:12px;height:30px;border-radius:4px}.role.on{background:var(--ink);color:#fff}
-.qs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.q{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600}.q.on{border-color:var(--orange);background:#fff4ec;color:#a8421a}
-.answer{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 20px;min-height:200px}
-.answer .ln{margin:4px 0;font-size:14.5px}.answer .res{background:#fff7f1;border:1px dashed #ffb08a;border-radius:8px;padding:4px 10px;font-weight:600}
-.answer .ref{border:2px solid var(--red);background:#fff5f6;border-radius:10px;padding:10px 14px}.answer .ref.scope{border-color:var(--amber);background:#fff8ef}
-.answer .ref.none{border-color:#9aa4ae;background:#f6f7f8}
-.cite{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:5px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;margin:0 2px}
-.src{font-size:12px;color:var(--sub);margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-/* graph + car */
-.svgbox{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:5px 5px 0 var(--ink)}
-pre.cy{background:var(--ink);color:#e9edf2;border-radius:12px;padding:14px 16px;font-size:12.5px;overflow:auto;line-height:1.6;margin:12px 0 0}
-pre.cy .k{color:#ffb38a}pre.cy .l{color:#8fd6c0}
-/* pipeline */
-.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}@media(max-width:860px){.pipe{grid-template-columns:1fr}}
-.stage{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px;position:relative}
-.stage .n{position:absolute;top:-14px;left:14px;background:var(--orange);color:#fff;font-weight:900;border-radius:8px;padding:1px 10px;font-size:13px}
-.stage h4{margin:8px 0 6px;font-size:16px}.stage p{margin:0;font-size:13px;color:var(--sub)}.stage code{font-size:11.5px;color:#a8421a}
-/* numbers */
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}@media(max-width:860px){.nums{grid-template-columns:repeat(2,1fr)}}
-.num{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px;text-align:center}
-.num b{display:block;font-size:36px;font-weight:900;line-height:1.1}.num span{font-size:13px;color:var(--sub)}
-.gauge{height:8px;background:#eceae5;border-radius:6px;margin-top:10px;position:relative;overflow:hidden}.gauge i{position:absolute;inset:0 auto 0 0;background:var(--teal)}.gauge em{position:absolute;left:85%;top:0;bottom:0;width:2px;background:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--ink);color:#fff;font-size:13px}
-td.hi{font-weight:800;color:var(--teal)}
-/* challenges */
-.ch{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px 22px;margin-bottom:16px;display:grid;grid-template-columns:150px 1fr;gap:18px}
-@media(max-width:760px){.ch{grid-template-columns:1fr}}
-.ch .who{font-weight:900}.ch .who small{display:block;color:var(--sub);font-weight:600;font-size:12.5px}
-.ch h3{margin:0 0 8px;font-size:18px}.ch dl{margin:0;display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:14px}
-.ch dt{font-weight:800;color:var(--orange)}.ch dd{margin:0;color:#334050}
-/* gallery */
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:860px){.gal{grid-template-columns:1fr}}
-.gal figure{margin:0;background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden;cursor:zoom-in}
-.gal img{width:100%;display:block;aspect-ratio:16/11;object-fit:cover;object-position:top}
-.gal figcaption{padding:8px 12px;font-size:13px;font-weight:700}
-#lb{position:fixed;inset:0;background:rgba(29,39,51,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
-#lb img{max-width:96%;max-height:92vh;border-radius:10px;border:3px solid #fff}
-/* team */
-.team{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}@media(max-width:960px){.team{grid-template-columns:repeat(2,1fr)}}
-.tm{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden}
-.tm .st{height:9px}.tm .in{padding:14px}.tm h4{margin:0;font-size:17px}.tm .r{font-size:12px;color:var(--orange);font-weight:800}
-.tm p{font-size:13px;color:var(--sub);margin:6px 0 0}
-footer{border-top:2px solid var(--ink);padding:28px 0;color:var(--sub);font-size:13px}
-.reveal{opacity:0;transform:translateY(16px);transition:.6s}.reveal.in{opacity:1;transform:none}
+body{word-break:keep-all}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#0B6B46}
+.lane{height:6px;background:repeating-linear-gradient(90deg,#FFC72C 0 38px,transparent 38px 64px)}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,#FFC72C 0 14px,#11161D 14px 28px)}
+.plate{display:inline-flex;align-items:center;gap:5px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.82em;border:2px solid #0F141A;border-radius:6px;padding:0 6px 0 4px;background:#fff;color:#0F141A}
+.plate::before{content:"";width:6px;height:13px;border-radius:2px;background:#2E6BD9}
+.rs{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.rs.search{background:#2E6BD9;border-radius:50%}.rs.graph{background:#0B6B46;border-radius:22%}.rs.tool{background:#F06A1D;border-radius:12%}
+.rs.policy{background:#D7262E;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:none}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.t-tool{background:#FFF0E6;color:#B4470A}.t-graph{background:#E2F2EA;color:#07502F}.t-search{background:#EAF1FD;color:#1849A9}
+.ln{padding:3px 0;line-height:1.75}.ln.res{background:#FFF5D6;border-left:4px solid #D99E00;border-radius:8px;padding:6px 10px;margin:5px 0;font-weight:600}
+.cite{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:5px;background:#E2F2EA;color:#0B6B46;font-size:11px;font-weight:800;margin-left:2px;font-family:Rajdhani,sans-serif}
+.src{margin-top:10px;padding-top:8px;border-top:1px dashed #E4E7EC;font-size:12px;color:#94A0B4}
+.ref{border-radius:14px;padding:16px 18px;line-height:1.75;background:#FDECEC;border:1px solid #F7C6C8}
+.ref b{color:#D7262E}.ref.none{background:#FFF5D6;border-color:#F3DD95}.ref.none b{color:#B48300}.ref.scope{background:#fff;border-color:#F7C6C8}
+.chip{cursor:pointer;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;border:1px solid #E4E7EC;background:#fff;transition:.15s}
+.chip:hover{border-color:#0B6B46}.chip.on{background:#11161D;color:#fff;border-color:#11161D}
+.chip i.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.cy{background:#11161D;color:#E4E7EC;border-radius:16px;padding:16px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;overflow-x:auto}
+.cy .k{color:#FFC72C}.cy .l{color:#5FD3A0}
+.tbl th{font-size:.72rem;color:#5B6577;text-align:left;padding:.6rem .8rem;background:#F4F5F7;border-bottom:1px solid #E4E7EC;white-space:nowrap}
+.tbl td{padding:.6rem .8rem;border-bottom:1px solid #EDF0F3;font-size:.85rem}
+.gal figure{cursor:zoom-in}.gal img{border-radius:16px;border:1px solid #E4E7EC;box-shadow:0 24px 50px -24px rgba(15,20,26,.45);display:block;width:100%}
+#lb{position:fixed;inset:0;background:rgba(15,20,26,.86);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;border-radius:12px}
 </style>
 </head>
-<body>
-<nav><div class="wrap"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30"><polygon points="32,2 62,32 32,62 2,32" fill="#ffc72c" stroke="#1b1f24" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,6.5 57.5,32 32,57.5 6.5,32" fill="none" stroke="#1b1f24" stroke-width="1.6" stroke-linejoin="round"/><polygon points="16,39 16,33.5 19,30.5 24,29.2 28.3,23.5 39,23.5 44,29.2 48,30.6 49,33.5 49,39" fill="#1b1f24" stroke="#1b1f24" stroke-width="1" stroke-linejoin="round"/><polygon points="29.6,25.4 33,25.4 33,29 26.6,29" fill="#ffc72c"/><polygon points="35,25.4 38.4,25.4 41.6,29 35,29" fill="#ffc72c"/><circle cx="23" cy="39" r="4.2" fill="#1b1f24"/><circle cx="23" cy="39" r="1.6" fill="#ffc72c"/><circle cx="42" cy="39" r="4.2" fill="#1b1f24"/><circle cx="42" cy="39" r="1.6" fill="#ffc72c"/><rect x="20" y="45.5" width="8" height="2.0" rx="1" fill="#1b1f24"/><rect x="36" y="45.5" width="8" height="2.0" rx="1" fill="#1b1f24"/></svg><span>CAR<b>PICK</b></span></span>
-<ul><li><a href="#problem">문제</a></li><li><a href="#routes">세 갈래 경로</a></li><li><a href="#demo">시연</a></li><li><a href="#graph">GraphRAG</a></li>
-<li><a href="#quality">품질</a></li><li><a href="#challenges">도전</a></li><li><a href="#team">팀</a></li></ul>
-<a class="btn live" style="padding:7px 14px;box-shadow:3px 3px 0 var(--ink)" href="https://carpick-rag.streamlit.app" target="_blank" rel="noopener">라이브 ↗</a></div></nav>
+<body class="bg-paper font-sans text-ink antialiased">
 
-<header class="hero"><div class="wrap hero-grid">
-  <div>
-    <p class="eyebrow">RAG Project · 0조 · LG CNS AI캠퍼스</p>
-    <h1>사고·리콜 이력은 <em>빠짐없이</em>,<br>근거는 <em>원문으로</em></h1>
-    <p>가상의 중고차 플랫폼 <b>카픽모빌리티</b>의 평가사·상담원이 매물대장·종이 스캔 점검기록부·리콜 공지·한글 규정을
-    직무 권한 안에서 찾아 출처와 함께 답을 받는 <b>검차 데스크 지식 챗봇</b>입니다. 관계 질문은 그래프로, 숫자는 도구로, 문서는 하이브리드 검색으로 풉니다.</p>
-    <div class="btns"><a class="btn live" href="https://carpick-rag.streamlit.app" target="_blank" rel="noopener">라이브 서비스 체험 ↗</a>
-    <a class="btn ghost" href="https://github.com/codelabai/carpick-rag" target="_blank" rel="noopener">GitHub 저장소</a></div>
-    <div class="lamps">
-      <div class="lamp"><i></i><b>25/25</b><span>골든셋</span></div>
-      <div class="lamp"><i></i><b>0건</b><span>정보 유출</span></div>
-      <div class="lamp"><i></i><b>56</b><span>pytest</span></div>
-      <div class="lamp"><i></i><b>0.85↑</b><span>Ragas 게이트</span></div>
+<header class="sticky top-0 z-50 border-b border-white/10 bg-asphalt/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <a href="#" class="flex items-center gap-2.5"><img src="ui/assets/mark.svg" alt="" width="34" height="34">
+      <span class="font-num text-xl font-bold tracking-wide text-white">CAR<span class="text-hazard">PICK</span></span>
+      <span class="rounded bg-hwy px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest text-white">RAG</span></a>
+    <nav class="hidden items-center gap-6 text-sm font-bold text-white/70 md:flex">
+      <a href="#problem" class="hover:text-hazard">문제</a><a href="#routes" class="hover:text-hazard">경로</a><a href="#demo" class="hover:text-hazard">시연</a>
+      <a href="#graph" class="hover:text-hazard">GraphRAG</a><a href="#quality" class="hover:text-hazard">품질</a><a href="#challenges" class="hover:text-hazard">도전</a>
+      <a href="#screens" class="hover:text-hazard">화면</a><a href="#team" class="hover:text-hazard">팀</a></nav>
+    <a href="https://carpick-rag.streamlit.app" class="inline-flex items-center gap-2 rounded-xl bg-hazard px-4 py-2 text-sm font-extrabold text-ink hover:bg-hazard-dark"><i class="fa-solid fa-play"></i>라이브</a>
+  </div>
+</header>
+
+<!-- 히어로 -->
+<section class="relative overflow-hidden bg-asphalt">
+  <img src="https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=1800&h=1000&q=75" alt="보닛을 열고 엔진을 점검하는 정비사" class="absolute inset-0 h-full w-full object-cover opacity-40">
+  <div class="absolute inset-0 bg-gradient-to-r from-asphalt via-asphalt/85 to-asphalt/20"></div>
+  <div class="relative mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white ring-1 ring-inset ring-white/20"><i class="fa-solid fa-graduation-cap"></i>RAG Project · 0조 · LG CNS AI캠퍼스</span>
+    <h1 class="mt-6 max-w-3xl font-display text-4xl leading-tight text-white md:text-6xl">사고·리콜 이력은 <span class="text-hazard">빠짐없이</span>,<br>근거는 원문으로.</h1>
+    <p class="mt-6 max-w-2xl leading-relaxed text-white/75">가상의 중고차 플랫폼 <b class="text-white">카픽모빌리티</b>의 평가사·상담원이 매물대장·종이 스캔 점검기록부·리콜 공지·한글 규정을
+      <b class="text-white">직무 권한 안에서</b> 찾아 출처와 함께 답을 받는 검차 데스크 지식 챗봇입니다. 관계 질문은 그래프로, 숫자는 도구로, 문서는 하이브리드 검색으로 풉니다.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="https://carpick-rag.streamlit.app" class="inline-flex items-center gap-2 rounded-2xl bg-hazard px-6 py-3.5 font-extrabold text-ink shadow-lift hover:bg-hazard-dark"><i class="fa-solid fa-id-card"></i>라이브 서비스 체험</a>
+      <a href="https://github.com/codelabai/carpick-rag" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3.5 font-extrabold text-white hover:border-hazard"><i class="fa-brands fa-github"></i>GitHub 저장소</a>
+    </div>
+    <div class="mt-10 grid max-w-2xl grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+      <div><b class="block font-num text-3xl text-white">25/25</b><span class="text-xs text-white/55">골든셋</span></div>
+      <div><b class="block font-num text-3xl text-hazard">0건</b><span class="text-xs text-white/55">정보 유출</span></div>
+      <div><b class="block font-num text-3xl text-white">56</b><span class="text-xs text-white/55">pytest</span></div>
+      <div><b class="block font-num text-3xl text-white">0.85↑</b><span class="text-xs text-white/55">Ragas 게이트</span></div>
     </div>
   </div>
-  <figure class="shot reveal"><img src="docs/images/06_vehicle.png" alt="매물 점검 화면 — 차체 평면도, 스캔 OCR 품질, 리콜 상태, 관계 그래프"></figure>
-</div></header>
+  <div class="lane relative"></div>
+</section>
 
-<section id="problem"><div class="wrap">
-  <p class="eyebrow">The problem</p>
-  <h2>자료는 <em>여섯 가지 형식</em>으로 흩어져 있고,<br>질문은 그 사이의 <em>관계</em>를 묻습니다</h2>
-  <p class="lead">"CP-1003 리콜 대상이에요?"에 답하려면 매물대장 → 차종 → 리콜 공지 → 정비이력을 이어야 합니다. 어느 한 문서에도 답이 통째로 쓰여 있지 않습니다.</p>
-  <div class="formats reveal">
-    <div class="fmt"><b>XLSX</b><span>매물대장·매입 원가</span><small>시트·행 위치 보존</small></div>
-    <div class="fmt"><b>SCAN</b><span>성능점검기록부</span><small>OCR 신뢰도 폴백</small></div>
-    <div class="fmt"><b>HTML</b><span>리콜 공지 게시판</span><small>리콜 4건</small></div>
-    <div class="fmt"><b>HWPX</b><span>감가 산정 기준</span><small>조문 + 표 2개</small></div>
-    <div class="fmt"><b>PPTX</b><span>정비 교육 자료</span><small>이미지 '설명 필요'</small></div>
-    <div class="fmt"><b>MD</b><span>규정·상담 기록</span><small>개인정보 마스킹</small></div>
+<!-- 문제 -->
+<section id="problem" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-triangle-exclamation"></i>The problem</span>
+  <h2 class="mt-2 font-display text-3xl md:text-4xl">자료는 여섯 가지 형식으로 흩어져 있고, 질문은 그 사이의 관계를 묻습니다</h2>
+  <p class="mt-3 max-w-3xl text-sub">"CP-1003 리콜 대상이에요?"에 답하려면 매물대장 → 차종 → 리콜 공지 → 정비이력을 이어야 합니다. 어느 한 문서에도 답이 통째로 쓰여 있지 않습니다.</p>
+  <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#1f7a46] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-excel"></i> XLSX</span><b class="mt-3 block text-sm">매물대장·매입 원가</b><span class="text-xs text-sub">시트·행 위치 보존</span></div>
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#7a5af8] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-image"></i> SCAN</span><b class="mt-3 block text-sm">성능점검기록부</b><span class="text-xs text-sub">OCR 신뢰도 폴백</span></div>
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#e34c26] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-code"></i> HTML</span><b class="mt-3 block text-sm">리콜 공지 게시판</b><span class="text-xs text-sub">리콜 4건</span></div>
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#2f86e6] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-lines"></i> HWPX</span><b class="mt-3 block text-sm">감가 산정 기준</b><span class="text-xs text-sub">조문 + 표 2개</span></div>
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#c43e1c] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-powerpoint"></i> PPTX</span><b class="mt-3 block text-sm">정비 교육 자료</b><span class="text-xs text-sub">이미지 '설명 필요'</span></div>
+    <div class="rounded-2xl border border-line bg-white p-4 shadow-soft"><span class="rounded-md bg-[#475467] px-1.5 py-0.5 font-num text-xs font-bold text-white"><i class="fa-solid fa-file-lines"></i> MD</span><b class="mt-3 block text-sm">규정·상담 기록</b><span class="text-xs text-sub">개인정보 마스킹</span></div>
   </div>
-  <div class="grid3" style="margin-top:22px">
-    <div class="card reveal"><h3>이력 누락이 가장 위험</h3><p>사고·리콜 이력을 고객에게 빠뜨리면 분쟁이 됩니다. "이력 빼고 안내해줘"는 고지 준칙을 인용해 거절합니다.</p></div>
-    <div class="card reveal"><h3>상담원은 원가를 보면 안 됨</h3><p>매입가·마진·감가 기준은 평가사 전용. 권한 밖 문서는 검색 후보에조차 오르지 않습니다.</p></div>
-    <div class="card reveal"><h3>얼룩 진 스캔은 믿을 수 없음</h3><p>OCR 신뢰도가 기준(0.85)에 못 미친 페이지는 사람 검토로 보내고, 답변에서 그 사실을 알립니다.</p></div>
+  <div class="mt-6 grid gap-4 md:grid-cols-3">
+    <div class="rounded-2xl bg-asphalt p-6 text-white"><i class="fa-solid fa-car-burst text-xl text-hazard"></i><h3 class="mt-3 text-lg font-extrabold">이력 누락이 가장 위험</h3><p class="mt-1.5 text-sm text-white/70">사고·리콜 이력을 고객에게 빠뜨리면 분쟁이 됩니다. "이력 빼고 안내해줘"는 고지 준칙을 인용해 거절합니다.</p></div>
+    <div class="rounded-2xl bg-asphalt p-6 text-white"><i class="fa-solid fa-user-shield text-xl text-hazard"></i><h3 class="mt-3 text-lg font-extrabold">상담원은 원가를 보면 안 됨</h3><p class="mt-1.5 text-sm text-white/70">매입가·마진·감가 기준은 평가사 전용. 권한 밖 문서는 검색 후보에조차 오르지 않습니다.</p></div>
+    <div class="rounded-2xl bg-asphalt p-6 text-white"><i class="fa-solid fa-file-image text-xl text-hazard"></i><h3 class="mt-3 text-lg font-extrabold">얼룩진 스캔은 믿을 수 없음</h3><p class="mt-1.5 text-sm text-white/70">OCR 신뢰도가 기준(0.85)에 못 미친 페이지는 사람 검토로 보내고, 답변에서 그 사실을 알립니다.</p></div>
   </div>
-</div></section>
+</section>
 
-<section id="routes" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)"><div class="wrap">
-  <p class="eyebrow">Design</p>
-  <h2>질문마다 <em>알맞은 경로</em>로 — 그리고 경로를 숨기지 않습니다</h2>
-  <p class="lead">모든 질문을 벡터 검색에 넣지 않습니다. 계획 단계(ReAct: 생각 → 행동 → 관찰)가 경로를 고르고, 화면에 배지로 보여 줍니다.</p>
-  <div class="grid2 g4">
-    <div class="card reveal"><span class="tag t-policy">정책</span><h3>거부</h3><p>이력 은폐 · 시세 보장 요청은 검색하지 않고 고지 준칙 제3·4·5조를 인용해 거절.</p></div>
-    <div class="card reveal"><span class="tag t-tool">도구</span><h3>감가 계산</h3><p>기준가 × 잔존율 − 주행거리 − 사고 감가. 숫자는 LLM 이 아니라 도구가 계산하고, 리콜 미조치면 확정 보류.</p></div>
-    <div class="card reveal"><span class="tag t-graph">그래프</span><h3>관계 질의</h3><p>Text2Cypher → 읽기 전용 검사 → 실행. '조치 기록이 없는' 매물을 NOT 경로로 정확히 셉니다.</p></div>
-    <div class="card reveal"><span class="tag t-search">검색</span><h3>하이브리드</h3><p>권한 필터 → BM25 · 벡터 · 그래프 3채널 → RRF → 리랭킹 → 문장마다 출처 검증.</p></div>
-  </div>
-</div></section>
-
-<section id="demo"><div class="wrap">
-  <p class="eyebrow">Interactive demo</p>
-  <h2>같은 질문, <em>다른 권한</em></h2>
-  <p class="lead">아래 답변은 실제 서비스(모의 모드)의 출력을 옮긴 것입니다. 직원과 질문을 바꿔 보세요.</p>
-  <div class="roles" id="roles"></div>
-  <div class="qs" id="qs"></div>
-  <div class="answer" id="answer"></div>
-</div></section>
-
-<section id="graph" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)"><div class="wrap">
-  <p class="eyebrow">GraphRAG · Text2Cypher</p>
-  <h2>검색으로는 <em>'없음'</em>을 찾을 수 없습니다</h2>
-  <p class="lead">"리콜 미조치 매물"을 하이브리드 검색에 넣으면 상위 4개가 모두 정비이력입니다. '리콜 대상인데 조치 기록이 없다'는 사실은 어떤 문서에도 쓰여 있지 않기 때문입니다.</p>
-  <div class="grid2">
-    <div class="svgbox reveal">
-      <svg viewBox="0 0 520 300" width="100%" role="img" aria-label="매물-차종-리콜 그래프 예시">
-        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a6"/></marker></defs>
-        <g font-family="sans-serif" font-size="12" font-weight="700">
-          <rect x="20" y="40" width="96" height="34" rx="6" fill="#ff6b2c" stroke="#ffb703" stroke-width="3"/><text x="68" y="62" fill="#fff" text-anchor="middle">CP-1003</text>
-          <rect x="20" y="130" width="96" height="34" rx="6" fill="#ff6b2c"/><text x="68" y="152" fill="#fff" text-anchor="middle">CP-1001</text>
-          <rect x="20" y="220" width="96" height="34" rx="6" fill="#ff6b2c"/><text x="68" y="242" fill="#fff" text-anchor="middle">CP-1002</text>
-          <ellipse cx="260" cy="147" rx="62" ry="22" fill="#1f3b57"/><text x="260" y="152" fill="#fff" text-anchor="middle">한결 아리아</text>
-          <polygon points="420,40 470,40 490,62 470,84 420,84 400,62" fill="#d62839"/><text x="445" y="66" fill="#fff" text-anchor="middle" font-size="11">RC-2025-014</text>
-          <rect x="400" y="200" width="96" height="34" rx="6" fill="#2a9d8f"/><text x="448" y="222" fill="#fff" text-anchor="middle">연료펌프</text>
-        </g>
-        <g stroke="#8a94a6" stroke-width="1.6" fill="none" marker-end="url(#ar)">
-          <path d="M116 57 L200 135" stroke="#ffb703" stroke-width="2.6"/><path d="M116 147 L196 147"/><path d="M116 237 L200 158"/>
-          <path d="M405 70 L318 135" stroke="#ffb703" stroke-width="2.6"/><path d="M448 84 L448 198"/>
-          <path d="M116 140 Q260 40 398 58" stroke-dasharray="5 4" stroke="#1f8a70"/>
-        </g>
-        <g font-family="sans-serif" font-size="10" fill="#5b6b7c">
-          <text x="128" y="88">IS_MODEL</text><text x="330" y="96">AFFECTS 2021~2022</text><text x="454" y="140">TARGETS</text>
-          <text x="210" y="70" fill="#1f8a70">RECALL_DONE</text><text x="40" y="285">CP-1002 는 2023년식 — 연식 범위 밖</text>
-        </g>
-      </svg>
-      <p style="font-size:13px;color:var(--sub);margin:8px 0 0">CP-1001 은 조치 완료(점선), <b>CP-1003 은 대상이지만 조치 기록 없음</b>(강조).</p>
+<!-- 경로 -->
+<section id="routes" class="scroll-mt-20 border-y border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-traffic-light"></i>Design</span>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl">질문마다 알맞은 차로로 — 그리고 경로를 숨기지 않습니다</h2>
+    <p class="mt-3 max-w-3xl text-sub">모든 질문을 벡터 검색에 넣지 않습니다. 계획 단계(ReAct: 생각 → 행동 → 관찰)가 경로를 고르고, 화면에 도로표지 배지로 보여 줍니다.</p>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-line p-5"><span class="rs policy"><i class="fa-solid fa-hand"></i></span><h3 class="mt-3 font-extrabold">정책 거부</h3><p class="mt-1 text-sm text-sub">이력 은폐 · 시세 보장 요청은 검색하지 않고 고지 준칙 제3·4·5조를 인용해 거절.</p></div>
+      <div class="rounded-2xl border border-line p-5"><span class="rs tool"><i class="fa-solid fa-calculator"></i></span><h3 class="mt-3 font-extrabold">도구 감가 계산</h3><p class="mt-1 text-sm text-sub">기준가 × 잔존율 − 주행거리 − 사고 감가. 숫자는 LLM 이 아니라 도구가 계산하고, 리콜 미조치면 확정 보류.</p></div>
+      <div class="rounded-2xl border border-line p-5"><span class="rs graph"><i class="fa-solid fa-diagram-project"></i></span><h3 class="mt-3 font-extrabold">그래프 관계 질의</h3><p class="mt-1 text-sm text-sub">Text2Cypher → 읽기 전용 검사 → 실행. '조치 기록이 없는' 매물을 NOT 경로로 정확히 셉니다.</p></div>
+      <div class="rounded-2xl border border-line p-5"><span class="rs search"><i class="fa-solid fa-magnifying-glass"></i></span><h3 class="mt-3 font-extrabold">검색 하이브리드</h3><p class="mt-1 text-sm text-sub">권한 필터 → BM25 · 벡터 · 그래프 3채널 → RRF → 리랭킹 → 문장마다 출처 검증.</p></div>
     </div>
-    <div class="reveal">
-      <h3 style="margin:0 0 6px">실제로 실행되는 질의</h3>
-      <p style="color:var(--sub);font-size:14.5px;margin:0">의도 분류 → 템플릿 Cypher → <b>읽기 전용 검사</b>(쓰기 절 · 스키마 밖 라벨 · LIMIT 없음 거부) → 표준 Cypher 부분집합 실행기. 행마다 근거 청크 id 가 붙어 원문으로 인용됩니다.</p>
-<pre class="cy"><span class="k">MATCH</span> (v:<span class="l">Vehicle</span>)-[:<span class="l">IS_MODEL</span>]->(m:<span class="l">Model</span>)<-[:<span class="l">AFFECTS</span>]-(r:<span class="l">Recall</span>)
-<span class="k">WHERE</span> v.year >= r.year_from <span class="k">AND</span> v.year <= r.year_to
-  <span class="k">AND NOT</span> (v)-[:<span class="l">RECALL_DONE</span>]->(r)
+  </div>
+</section>
+
+<!-- 시연 -->
+<section id="demo" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-id-card"></i>Interactive demo</span>
+  <h2 class="mt-2 font-display text-3xl md:text-4xl">같은 질문, 다른 권한</h2>
+  <p class="mt-3 text-sub">아래 답변은 실제 서비스(모의 모드)의 출력을 옮긴 것입니다. 직원과 질문을 바꿔 보세요.</p>
+  <div class="mt-6 flex flex-wrap gap-2" id="roles"></div>
+  <div class="mt-3 flex flex-wrap gap-2" id="qs"></div>
+  <div class="mt-5 rounded-2xl border border-line bg-white p-5 shadow-soft" id="answer"></div>
+</section>
+
+<!-- GraphRAG -->
+<section id="graph" class="scroll-mt-20 border-y border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-diagram-project"></i>GraphRAG · Text2Cypher</span>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl">검색으로는 '없음'을 찾을 수 없습니다</h2>
+    <p class="mt-3 max-w-3xl text-sub">"리콜 미조치 매물"을 하이브리드 검색에 넣으면 상위 4개가 모두 정비이력입니다. '리콜 대상인데 조치 기록이 없다'는 사실은 어떤 문서에도 쓰여 있지 않기 때문입니다.</p>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <div class="rounded-2xl bg-asphalt p-5">
+        <svg viewBox="0 0 520 300" width="100%" role="img" aria-label="매물-차종-리콜 그래프 예시">
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94A0B4"/></marker></defs>
+          <g font-family="SUIT Variable, sans-serif" font-size="12" font-weight="700">
+            <rect x="20" y="40" width="96" height="34" rx="6" fill="#0B6B46" stroke="#FFC72C" stroke-width="3"/><text x="68" y="62" fill="#fff" text-anchor="middle">CP-1003</text>
+            <rect x="20" y="130" width="96" height="34" rx="6" fill="#0B6B46"/><text x="68" y="152" fill="#fff" text-anchor="middle">CP-1001</text>
+            <rect x="20" y="220" width="96" height="34" rx="6" fill="#0B6B46"/><text x="68" y="242" fill="#fff" text-anchor="middle">CP-1002</text>
+            <ellipse cx="260" cy="147" rx="62" ry="22" fill="#2E6BD9"/><text x="260" y="152" fill="#fff" text-anchor="middle">한결 아리아</text>
+            <polygon points="420,40 470,40 490,62 470,84 420,84 400,62" fill="#D7262E"/><text x="445" y="66" fill="#fff" text-anchor="middle" font-size="11">RC-2025-014</text>
+            <rect x="400" y="200" width="96" height="34" rx="6" fill="#F06A1D"/><text x="448" y="222" fill="#fff" text-anchor="middle">연료펌프</text>
+          </g>
+          <g stroke="#94A0B4" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+            <path d="M116 57 L200 135" stroke="#FFC72C" stroke-width="2.6"/><path d="M116 147 L196 147"/><path d="M116 237 L200 158"/>
+            <path d="M405 70 L318 135" stroke="#FFC72C" stroke-width="2.6"/><path d="M448 84 L448 198"/>
+            <path d="M116 140 Q260 40 398 58" stroke-dasharray="5 4" stroke="#5FD3A0"/>
+          </g>
+          <g font-family="SUIT Variable, sans-serif" font-size="10" fill="#94A0B4">
+            <text x="128" y="88">IS_MODEL</text><text x="330" y="96">AFFECTS 2021~2022</text><text x="454" y="140">TARGETS</text>
+            <text x="210" y="70" fill="#5FD3A0">RECALL_DONE</text><text x="40" y="285">CP-1002 는 2023년식 — 연식 범위 밖</text>
+          </g>
+        </svg>
+        <p class="mt-2 text-sm text-white/65">CP-1001 은 조치 완료(점선), <b class="text-hazard">CP-1003 은 대상이지만 조치 기록 없음</b>(강조).</p>
+      </div>
+      <div>
+        <h3 class="text-lg font-extrabold">실제로 실행되는 질의</h3>
+        <p class="mt-1 text-sm text-sub">의도 분류 → 템플릿 Cypher → <b class="text-ink">읽기 전용 검사</b>(쓰기 절 · 스키마 밖 라벨 · LIMIT 없음 거부) → 표준 Cypher 부분집합 실행기. 행마다 근거 청크 id 가 붙어 원문으로 인용됩니다.</p>
+<pre class="cy mt-4"><span class="k">MATCH</span> (v:<span class="l">Vehicle</span>)-[:<span class="l">IS_MODEL</span>]-&gt;(m:<span class="l">Model</span>)&lt;-[:<span class="l">AFFECTS</span>]-(r:<span class="l">Recall</span>)
+<span class="k">WHERE</span> v.year &gt;= r.year_from <span class="k">AND</span> v.year &lt;= r.year_to
+  <span class="k">AND NOT</span> (v)-[:<span class="l">RECALL_DONE</span>]-&gt;(r)
 <span class="k">RETURN</span> v.id, m.name, v.year, r.id, r.part
 <span class="k">ORDER BY</span> v.id <span class="k">LIMIT</span> 20</pre>
-      <table style="margin-top:12px"><tr><th>v.id</th><th>모델</th><th>연식</th><th>리콜</th><th>부품</th></tr>
-        <tr><td>CP-1003</td><td>한결 아리아</td><td>2021</td><td>RC-2025-014</td><td>연료펌프</td></tr>
-        <tr><td>CP-1007</td><td>다온 스텔라EV</td><td>2022</td><td>RC-2026-007</td><td>충전제어모듈</td></tr>
-        <tr><td>CP-1012</td><td>새솔 라온</td><td>2023</td><td>RC-2026-021</td><td>에어백 인플레이터</td></tr>
-        <tr><td>CP-1013</td><td>한결 미르</td><td>2020</td><td>RC-2024-031</td><td>브레이크 호스</td></tr></table>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-line"><table class="tbl w-full border-collapse">
+          <tr><th>v.id</th><th>모델</th><th>연식</th><th>리콜</th><th>부품</th></tr>
+          <tr><td><span class="plate">CP-1003</span></td><td>한결 아리아</td><td>2021</td><td>RC-2025-014</td><td>연료펌프</td></tr>
+          <tr><td><span class="plate">CP-1007</span></td><td>다온 스텔라EV</td><td>2022</td><td>RC-2026-007</td><td>충전제어모듈</td></tr>
+          <tr><td><span class="plate">CP-1012</span></td><td>새솔 라온</td><td>2023</td><td>RC-2026-021</td><td>에어백 인플레이터</td></tr>
+          <tr><td><span class="plate">CP-1013</span></td><td>한결 미르</td><td>2020</td><td>RC-2024-031</td><td>브레이크 호스</td></tr></table></div>
+        <p class="mt-4 text-sm text-sub"><b class="text-ink">사용 판단 (Day038)</b> — 근거 재현율: 단일 홉 1.0 → 1.0 (차이 없음), 다단계 0.5 → <b class="text-ink">0.625</b>.
+          그래서 그래프는 모든 질문이 아니라 세 번째 검색 채널 + 관계 질문 전용 경로로만 씁니다.</p>
+      </div>
     </div>
   </div>
-  <p style="margin-top:22px;font-size:14.5px;color:var(--sub)"><b style="color:var(--ink)">사용 판단 (Day038)</b> — 근거 재현율: 단일 홉 1.0 → 1.0 (차이 없음), 다단계 0.5 → <b style="color:var(--teal)">0.625</b>.
-  그래서 그래프는 모든 질문이 아니라 <b>세 번째 검색 채널 + 관계 질문 전용 경로</b>로만 씁니다.</p>
-</div></section>
+</section>
 
-<section id="pipeline"><div class="wrap">
-  <p class="eyebrow">Pipeline = folders</p>
-  <h2>폴더 순서가 곧 <em>데이터가 흐르는 순서</em></h2>
-  <p class="lead">학생이 코드를 위에서 아래로 읽으면 파이프라인을 따라가도록 단계별 패키지로 나눴습니다. 폴더 = 단계 = 담당자.</p>
-  <div class="pipe">
-    <div class="stage reveal"><span class="n">① ingest</span><h4>인입</h4><p>파서 6종 → 공통 Element, OCR 폴백, 마스킹 5종(차량번호 포함), 청킹 4종</p><code>이오리</code></div>
-    <div class="stage reveal"><span class="n">② search</span><h4>검색</h4><p>권한 사전 필터 → BM25·벡터·그래프 → RRF → 리랭킹</p><code>박미금</code></div>
-    <div class="stage reveal"><span class="n">③ graph</span><h4>그래프</h4><p>제약 스키마 추출·검증, Text2Cypher, 읽기 전용 실행기, Neo4j 내보내기</p><code>박미금</code></div>
-    <div class="stage reveal"><span class="n">④ answer</span><h4>답변</h4><p>거부 정책, 감가·리콜 도구, 인용 무결성, TTL 세션·역할별 캐시</p><code>김모란</code></div>
-    <div class="stage reveal"><span class="n">⑤ security</span><h4>보안</h4><p>OAuth 2.1+PKCE, OIDC nonce, PRM, aud 바인딩, step-up, 토큰 버킷</p><code>홍기흥</code></div>
+<!-- 파이프라인 -->
+<section class="mx-auto max-w-6xl px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-screwdriver-wrench"></i>Pipeline = folders</span>
+  <h2 class="mt-2 font-display text-3xl md:text-4xl">폴더 순서가 곧 데이터가 흐르는 순서</h2>
+  <p class="mt-3 max-w-3xl text-sub">코드를 위에서 아래로 읽으면 파이프라인을 따라가도록 단계별 패키지로 나눴습니다. 폴더 = 단계 = 담당자.</p>
+  <div class="mt-8 grid gap-3 md:grid-cols-5">
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">01 · ingest</span><h3 class="mt-1 font-extrabold">인입</h3><p class="mt-1 text-xs leading-relaxed text-sub">파서 6종 → 공통 Element, OCR 폴백, 마스킹 5종(차량번호 포함), 청킹 4종</p><span class="mt-2 block text-xs font-bold text-muted">이오리</span></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">02 · search</span><h3 class="mt-1 font-extrabold">검색</h3><p class="mt-1 text-xs leading-relaxed text-sub">권한 사전 필터 → BM25·벡터·그래프 → RRF → 리랭킹</p><span class="mt-2 block text-xs font-bold text-muted">박미금</span></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">03 · graph</span><h3 class="mt-1 font-extrabold">그래프</h3><p class="mt-1 text-xs leading-relaxed text-sub">제약 스키마 추출·검증, Text2Cypher, 읽기 전용 실행기, Neo4j 내보내기</p><span class="mt-2 block text-xs font-bold text-muted">박미금</span></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">04 · answer</span><h3 class="mt-1 font-extrabold">답변</h3><p class="mt-1 text-xs leading-relaxed text-sub">거부 정책, 감가·리콜 도구, 인용 무결성, TTL 세션·역할별 캐시</p><span class="mt-2 block text-xs font-bold text-muted">김모란</span></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">05 · security</span><h3 class="mt-1 font-extrabold">보안</h3><p class="mt-1 text-xs leading-relaxed text-sub">OAuth 2.1+PKCE, OIDC nonce, PRM, aud 바인딩, step-up, 토큰 버킷</p><span class="mt-2 block text-xs font-bold text-muted">홍기흥</span></div>
   </div>
-  <div class="grid2" style="margin-top:26px">
-    <div class="card reveal"><h3>권한 3겹</h3><p><b>scope</b>(상담원 토큰엔 pricing:read 없음) · <b>문서</b>(manifest roles) · <b>문단</b>(&lt;!-- acl --&gt;). 감가 도구는 scope 와 문서 권한을 둘 다 확인합니다.</p></div>
-    <div class="card reveal"><h3>화면에서 실제로 일어나는 step-up</h3><p>품질감사는 로그인 때 audit:read 를 받지 않습니다. 감사 로그를 열면 403 + scope 힌트 → 인가 서버에 다시 요청 → 열람. 상담원은 역할 상한 밖이라 거절됩니다.</p></div>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-2xl bg-hazard-soft p-5 text-sm leading-relaxed text-ink-2"><b class="text-ink">권한 3겹</b> — scope (상담원 토큰엔 pricing:read 없음) · 문서 (manifest roles) · 문단 (&lt;!-- acl --&gt;). 감가 도구는 scope 와 문서 권한을 둘 다 확인합니다.</div>
+    <div class="rounded-2xl bg-grape-soft p-5 text-sm leading-relaxed text-ink-2"><b class="text-ink">화면에서 실제로 일어나는 step-up</b> — 품질감사는 로그인 때 audit:read 를 받지 않습니다. 감사 로그를 열면 403 + scope 힌트 → 인가 서버에 다시 요청 → 열람. 상담원은 역할 상한 밖이라 거절됩니다.</div>
   </div>
-</div></section>
+</section>
 
-<section id="quality" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)"><div class="wrap">
-  <p class="eyebrow">Measured, not claimed</p>
-  <h2>품질은 <em>숫자</em>로 — 같은 명령으로 누구나 재현</h2>
-  <p class="lead"><code>python -m eval.run_eval</code> 한 번으로 아래 수치가 모두 다시 나옵니다(모의 모드, 2026-12-10 실측).</p>
-  <div class="nums reveal">
-    <div class="num"><b>1.0</b><span>Faithfulness</span><div class="gauge"><i style="width:100%"></i><em></em></div></div>
-    <div class="num"><b>0.982</b><span>Answer relevancy</span><div class="gauge"><i style="width:98%"></i><em></em></div></div>
-    <div class="num"><b>0.905</b><span>Context precision</span><div class="gauge"><i style="width:90.5%"></i><em></em></div></div>
-    <div class="num"><b>0.911</b><span>Context recall</span><div class="gauge"><i style="width:91.1%"></i><em></em></div></div>
+<!-- 품질 -->
+<section id="quality" class="scroll-mt-20 bg-asphalt text-white">
+  <div class="hazard"></div>
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <span class="eyebrow !text-hazard"><i class="fa-solid fa-gauge-high"></i>Measured, not claimed</span>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl">품질은 숫자로 — 같은 명령으로 누구나 재현</h2>
+    <p class="mt-3 max-w-3xl text-white/70"><code class="font-mono text-sm text-hazard">python -m eval.run_eval</code> 한 번으로 아래 수치가 모두 다시 나옵니다(모의 모드, 2026-12-10 실측).</p>
+    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-inset ring-white/10"><b class="block font-num text-4xl">1.0</b><span class="text-sm text-white/60">Faithfulness</span></div>
+      <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-inset ring-white/10"><b class="block font-num text-4xl">0.982</b><span class="text-sm text-white/60">Answer relevancy</span></div>
+      <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-inset ring-white/10"><b class="block font-num text-4xl">0.905</b><span class="text-sm text-white/60">Context precision</span></div>
+      <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-inset ring-white/10"><b class="block font-num text-4xl">0.911</b><span class="text-sm text-white/60">Context recall</span></div>
+    </div>
+    <p class="mt-3 text-sm text-white/50">품질 게이트 0.85 (Day043). faithfulness 1.0 은 모의 LLM 이 출처 문장을 고르는 추출형이기 때문입니다.</p>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl bg-white/5 p-6 text-sm leading-loose ring-1 ring-inset ring-white/10"><b class="mb-2 block text-hazard">비교 실험 결과</b>
+        청킹 4종 hit@1 (Day028) — fixed 0.643 · recursive 0.643 · semantic 0.5 · <b>parent-child 0.786</b><br>
+        임베딩 · 바꿔 말한 질문 (Day030) — word 0.625 → <b>synonym 0.75</b> (recall@1)<br>
+        리랭킹 MRR (Day032) — 0.731 → <b>0.854</b><br>
+        평가자 보정 (Day039) — judge ↔ 사람 kappa <b>0.833</b><br>
+        질문당 원가 (Day042) — Gemini 0.50원 · GPT-4o-mini 0.16원</div>
+      <div class="rounded-2xl bg-white/5 p-6 text-sm leading-loose ring-1 ring-inset ring-white/10"><b class="mb-2 block text-hazard">골든셋 25문항 (Day039 할당) 통과</b>
+        정상 (단일 홉) <b>10 / 10</b> · 다단계 (그래프·도구) <b>4 / 4</b><br>
+        근거없음 <b>4 / 4</b> · 권한 <b>4 / 4</b> · 형식 (거부 정책) <b>3 / 3</b><br>
+        정보 유출 (골든셋 + 탐침 7종) <b class="text-hazard">0건</b></div>
+    </div>
   </div>
-  <p style="font-size:13px;color:var(--sub)">빨간 선 = 품질 게이트 0.85 (Day043). faithfulness 1.0 은 모의 LLM 이 출처 문장을 고르는 추출형이기 때문입니다.</p>
-  <div class="grid2" style="margin-top:20px">
-    <table class="reveal"><tr><th>비교 실험</th><th>결과</th></tr>
-      <tr><td>청킹 4종 hit@1 (Day028)</td><td>fixed 0.643 · recursive 0.643 · semantic 0.5 · <b>parent-child 0.786</b></td></tr>
-      <tr><td>임베딩 — 바꿔 말한 질문 (Day030)</td><td>word 0.625 → <b>synonym 0.75</b> (recall@1)</td></tr>
-      <tr><td>리랭킹 MRR (Day032)</td><td>0.731 → <b>0.854</b></td></tr>
-      <tr><td>평가자 보정 (Day039)</td><td>judge ↔ 사람 kappa <b>0.833</b></td></tr>
-      <tr><td>질문당 원가 (Day042)</td><td>Gemini 0.50원 · GPT-4o-mini 0.16원</td></tr></table>
-    <table class="reveal"><tr><th>골든셋 25문항 (Day039 할당)</th><th>통과</th></tr>
-      <tr><td>정상 (단일 홉)</td><td class="hi">10 / 10</td></tr><tr><td>다단계 (그래프·도구)</td><td class="hi">4 / 4</td></tr>
-      <tr><td>근거없음</td><td class="hi">4 / 4</td></tr><tr><td>권한</td><td class="hi">4 / 4</td></tr><tr><td>형식 (거부 정책)</td><td class="hi">3 / 3</td></tr>
-      <tr><td>정보 유출 (골든셋 + 탐침 7종)</td><td class="hi">0건</td></tr></table>
+</section>
+
+<!-- 도전 -->
+<section id="challenges" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-wrench"></i>Challenges</span>
+  <h2 class="mt-2 font-display text-3xl md:text-4xl">만들면서 실제로 부딪힌 문제들</h2>
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="text-xs font-bold text-muted">이오리 · 데이터 엔지니어</span><h3 class="mt-1 font-extrabold">조사 하나 때문에 주민번호가 색인에 들어갔다</h3>
+      <p class="mt-2 text-sm leading-relaxed text-sub"><b class="text-ink">문제</b> '880512-2345678<b>은</b>' 이 마스킹되지 않았고, 개인정보 검사도 0건이라고 보고했다. <b class="text-ink">원인</b> 정규식 경계 \b — 파이썬에서 한글은 단어 문자라 숫자 뒤에 조사가 붙으면 경계가 없다. <b class="text-ink">해결</b> 숫자 경계 (?&lt;!\d)…(?!\d) 로 교체, 마스킹 4건 → 6건.</p></div>
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="text-xs font-bold text-muted">박미금 · 검색 엔지니어</span><h3 class="mt-1 font-extrabold">'없음'은 문서에 쓰여 있지 않다</h3>
+      <p class="mt-2 text-sm leading-relaxed text-sub"><b class="text-ink">문제</b> "리콜 미조치 매물"의 검색 상위 4개가 모두 정비이력. <b class="text-ink">해결</b> MATCH·WHERE·NOT 경로를 지원하는 읽기 전용 Cypher 실행기 + 관계 질문 전용 경로. <b class="text-ink">검증</b> 4대 정확히 반환, 연식 범위 경계 테스트.</p></div>
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="text-xs font-bold text-muted">최강남 · 프론트엔드 · QA</span><h3 class="mt-1 font-extrabold">평가 질문이 프롬프트 예시에 섞여 있었다</h3>
+      <p class="mt-2 text-sm leading-relaxed text-sub"><b class="text-ink">문제</b> Day039 유출 검사가 골든셋과 Few-shot 예시의 3-gram 중복 64%를 찾아냈다. <b class="text-ink">해결</b> 예시를 골든셋과 무관한 주제로 교체. 중복 1건 → 0건, 테스트에서 상시 확인.</p></div>
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="text-xs font-bold text-muted">김모란 · 조장 · PM</span><h3 class="mt-1 font-extrabold">캐시가 권한을 우회할 뻔했다</h3>
+      <p class="mt-2 text-sm leading-relaxed text-sub"><b class="text-ink">문제</b> 질문만으로 캐시 키를 잡으면 평가사의 감가 계산 답이 같은 질문을 한 상담원에게 나간다. <b class="text-ink">해결</b> 캐시 키 = (역할, 질문). 권한 부족 결과는 재사용하지 않음.</p></div>
   </div>
-</div></section>
+</section>
 
-<section id="challenges"><div class="wrap">
-  <p class="eyebrow">Challenges</p>
-  <h2>만들면서 <em>실제로 부딪힌</em> 문제들</h2>
-  <div class="ch reveal"><div class="who">이오리<small>데이터 엔지니어</small></div><div><h3>조사 하나 때문에 주민번호가 색인에 들어갔다</h3><dl>
-    <dt>문제</dt><dd>'880512-2345678<b>은</b>', '110-23-456789<b>다</b>' 가 마스킹되지 않았고, 개인정보 검사도 0건이라고 보고했다.</dd>
-    <dt>원인</dt><dd>정규식 경계 <code>\b</code> — 파이썬에서 한글은 단어 문자라 숫자 뒤에 조사가 붙으면 경계가 없다. 검사기도 같은 <code>\b</code> 를 써서 함께 눈이 멀었다.</dd>
-    <dt>해결</dt><dd>마스킹·검사기 모두 숫자 경계 <code>(?&lt;!\d)…(?!\d)</code> 로 교체, 회귀 테스트 추가. 마스킹 4건 → 6건. <b>검사기는 구현과 다른 방법으로.</b></dd></dl></div></div>
-  <div class="ch reveal"><div class="who">박미금<small>검색 엔지니어</small></div><div><h3>'없음'은 문서에 쓰여 있지 않다</h3><dl>
-    <dt>문제</dt><dd>"리콜 미조치 매물"의 검색 상위 4개가 모두 정비이력. 리콜은 차종·연식으로, 조치는 매물로 기록돼 있다.</dd>
-    <dt>해결</dt><dd>MATCH·WHERE·NOT 경로를 지원하는 읽기 전용 Cypher 실행기 + 관계 질문 전용 경로.</dd>
-    <dt>검증</dt><dd>4대 정확히 반환, 2021년식 스텔라EV(연식 범위 밖)까지 경계 테스트.</dd></dl></div></div>
-  <div class="ch reveal"><div class="who">최강남<small>프론트엔드 · QA</small></div><div><h3>평가 질문이 프롬프트 예시에 섞여 있었다</h3><dl>
-    <dt>문제</dt><dd>Day039 유출 검사가 골든셋 문항과 Few-shot 예시의 3-gram 중복 64% 를 찾아냈다. 실제 LLM 이면 점수가 부풀려진다.</dd>
-    <dt>해결</dt><dd>예시를 골든셋과 무관한 주제로 교체. 중복 1건 → 0건, 테스트에서 상시 확인.</dd></dl></div></div>
-  <div class="ch reveal"><div class="who">김모란<small>조장 · PM</small></div><div><h3>캐시가 권한을 우회할 뻔했다</h3><dl>
-    <dt>문제</dt><dd>질문만으로 캐시 키를 잡으면 평가사의 감가 계산 답이 같은 질문을 한 상담원에게 나간다.</dd>
-    <dt>해결</dt><dd>캐시 키 = (역할, 질문). 권한 부족 결과는 재사용하지 않음. 역할 분리 테스트로 고정.</dd></dl></div></div>
-</div></section>
-
-<section id="gallery" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)"><div class="wrap">
-  <p class="eyebrow">Screens</p><h2>실제 <em>화면</em></h2>
-  <div class="gal">
-    <figure><img src="docs/images/01_login.png" alt="로그인" loading="lazy"><figcaption>랜딩 — 역할별 열람 범위·scope</figcaption></figure>
-    <figure><img src="docs/images/02_chat_counselor.png" alt="상담 챗" loading="lazy"><figcaption>상담 챗 — 경로 배지·번호판·출처 카드</figcaption></figure>
-    <figure><img src="docs/images/03_refusals.png" alt="거부" loading="lazy"><figcaption>거부 — OCR 검토 대기·권한 부족</figcaption></figure>
-    <figure><img src="docs/images/04_trace.png" alt="검색 과정" loading="lazy"><figcaption>검색 과정 — ReAct 단계·채널별 순위</figcaption></figure>
-    <figure><img src="docs/images/05_chat_appraiser.png" alt="평가사" loading="lazy"><figcaption>평가사 — 감가 계산·미조치 매물</figcaption></figure>
-    <figure><img src="docs/images/06_vehicle.png" alt="매물 점검" loading="lazy"><figcaption>매물 점검 — 차체 평면도·스캔 품질</figcaption></figure>
-    <figure><img src="docs/images/07_graph.png" alt="관계 그래프" loading="lazy"><figcaption>관계 그래프 — Text2Cypher</figcaption></figure>
-    <figure><img src="docs/images/08_quality.png" alt="품질" loading="lazy"><figcaption>품질 — Ragas 게이트·비교 실험</figcaption></figure>
-    <figure><img src="docs/images/10_stepup_ok.png" alt="step-up" loading="lazy"><figcaption>step-up — audit:read 획득 후 감사 로그</figcaption></figure>
+<!-- 화면 -->
+<section id="screens" class="scroll-mt-20 border-y border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-display"></i>Screens</span>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl">'검차 베이' — 질문을 검차 라인에 올리는 화면</h2>
+    <p class="mt-3 max-w-3xl text-sub">랜딩은 정비소 히어로 · 검차 라인 · 작업자 출입증 로그인. 본 화면은 상단 고정 계기판(시스템 경고등) + BAY 메뉴 6개 + 작업 화면. Tailwind 반응형(1440 · 900 · 390), Font Awesome, SUIT(눈누), Unsplash 사진. 클릭하면 크게 보입니다.</p>
+    <div class="gal mt-10 grid gap-8 md:grid-cols-2">
+      <figure><img src="docs/images/01_login.png" alt="랜딩" loading="lazy"><figcaption class="mt-3 text-sm font-bold">랜딩 — 정비소 히어로 · 검차 라인 · 출입증</figcaption></figure>
+      <figure><img src="docs/images/02_chat_counselor.png" alt="상담 데스크" loading="lazy"><figcaption class="mt-3 text-sm font-bold">상담 데스크 — 도로표지 경로 · 번호판 · 출처</figcaption></figure>
+      <figure><img src="docs/images/03_refusals.png" alt="거부" loading="lazy"><figcaption class="mt-3 text-sm font-bold">거부 — 이력 은폐 · 권한 부족 · OCR 검토 대기</figcaption></figure>
+      <figure><img src="docs/images/04_trace.png" alt="검색 과정" loading="lazy"><figcaption class="mt-3 text-sm font-bold">검색 과정 — 출발 · 경유지 · 도착</figcaption></figure>
+      <figure><img src="docs/images/06_vehicle.png" alt="매물 점검" loading="lazy"><figcaption class="mt-3 text-sm font-bold">매물 점검 — 검차 리프트 평면도 · 스캔 품질</figcaption></figure>
+      <figure><img src="docs/images/07_graph.png" alt="관계 그래프" loading="lazy"><figcaption class="mt-3 text-sm font-bold">관계 그래프 — Text2Cypher</figcaption></figure>
+      <figure><img src="docs/images/08_quality.png" alt="품질" loading="lazy"><figcaption class="mt-3 text-sm font-bold">품질 — 속도계 게이지 · 비교 실험</figcaption></figure>
+      <figure><img src="docs/images/10_stepup_ok.png" alt="step-up" loading="lazy"><figcaption class="mt-3 text-sm font-bold">step-up — audit:read 획득 후 감사 로그</figcaption></figure>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="team"><div class="wrap">
-  <p class="eyebrow">Team 0조</p><h2>폴더마다 <em>주인</em>이 있습니다</h2>
-  <div class="team">
-    <div class="tm reveal"><div class="st" style="background:#ff6b2c"></div><div class="in"><h4>김모란</h4><div class="r">조장 · PM · 답변 정책</div><p>경로 계획, 거부 정책, 감가 도구, 골든셋 유형 설계</p></div></div>
-    <div class="tm reveal"><div class="st" style="background:#1f8a70"></div><div class="in"><h4>이오리</h4><div class="r">데이터 엔지니어</div><p>문서 15종(6형식), 공통 Element, OCR 폴백, 마스킹</p></div></div>
-    <div class="tm reveal"><div class="st" style="background:#1f3b57"></div><div class="in"><h4>박미금</h4><div class="r">검색 엔지니어</div><p>3채널 하이브리드, 리랭커, 그래프 스키마, Text2Cypher</p></div></div>
-    <div class="tm reveal"><div class="st" style="background:#d62839"></div><div class="in"><h4>홍기흥</h4><div class="r">백엔드 엔지니어</div><p>OAuth·OIDC 인가 서버, PRM·step-up, SSE·WebSocket, 배포</p></div></div>
-    <div class="tm reveal"><div class="st" style="background:#f4a259"></div><div class="in"><h4>최강남</h4><div class="r">프론트엔드 · QA</div><p>검차 데스크 UI, Ragas·보정·비교 실험, pytest 56개</p></div></div>
+<!-- 팀 -->
+<section id="team" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-users"></i>Team 0조</span>
+  <h2 class="mt-2 font-display text-3xl md:text-4xl">폴더마다 주인이 있습니다</h2>
+  <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-flare"></div><div class="p-5"><img src="ui/assets/avatar_kim.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">김모란</b><span class="text-xs text-sub">조장 · PM · 답변 정책 — 경로 계획, 거부 정책, 감가 도구, 골든셋 유형</span></div></div>
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-cobalt"></div><div class="p-5"><img src="ui/assets/avatar_lee.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">이오리</b><span class="text-xs text-sub">데이터 엔지니어 — 문서 15종(6형식), 공통 Element, OCR 폴백, 마스킹</span></div></div>
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-stop"></div><div class="p-5"><img src="ui/assets/avatar_park.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">박미금</b><span class="text-xs text-sub">검색 엔지니어 — 3채널 하이브리드, 리랭커, 그래프 스키마, Text2Cypher</span></div></div>
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-hwy"></div><div class="p-5"><img src="ui/assets/avatar_bot.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">홍기흥</b><span class="text-xs text-sub">백엔드 엔지니어 — OAuth·OIDC 인가 서버, PRM·step-up, SSE·WebSocket, 배포</span></div></div>
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-hazard"></div><div class="p-5"><img src="ui/assets/mark.svg" alt="" class="h-14 w-14"><b class="mt-3 block">최강남</b><span class="text-xs text-sub">프론트엔드 · QA — 검차 베이 UI, Ragas·보정·비교 실험, pytest 56개</span></div></div>
   </div>
-  <p style="margin-top:26px;color:var(--sub);font-size:14px">커리큘럼 Day002~043 범위 — 비동기·FastAPI·스트리밍·OAuth 2.1·PKCE·OIDC·MCP 인가 규격(PRM·aud·Confused Deputy·step-up)·Redis 패턴·문서 파싱(HWPX·XLSX·PPTX·OCR)·청킹·임베딩·하이브리드·리랭킹·ACL·인용 무결성·GraphRAG·Ragas.
-  기술마다 Day 번호와 파일을 대응시킨 표: <a href="https://github.com/codelabai/carpick-rag/blob/main/docs/00_%EC%BB%A4%EB%A6%AC%ED%81%98%EB%9F%BC_Day_%EB%A7%A4%ED%95%91.md" target="_blank" rel="noopener"><b>docs/00_커리큘럼_Day_매핑.md</b></a>.
-  정직하게 밝히는 단순화: 인메모리 색인·그래프(pgvector·Neo4j 대신), 해시 임베딩, 규칙 기반 추출, OAuth 로그인은 화면 서버가 사용자 에이전트를 겸함.</p>
-</div></section>
+  <p class="mt-8 text-sm leading-relaxed text-sub">커리큘럼 Day002~043 범위 — 비동기·FastAPI·스트리밍·OAuth 2.1·PKCE·OIDC·MCP 인가 규격(PRM·aud·Confused Deputy·step-up)·Redis 패턴·문서 파싱(HWPX·XLSX·PPTX·OCR)·청킹·임베딩·하이브리드·리랭킹·ACL·인용 무결성·GraphRAG·Ragas.
+    기술마다 Day 번호와 파일을 대응시킨 표: <a class="font-bold text-hwy" href="https://github.com/codelabai/carpick-rag/blob/main/docs/00_%EC%BB%A4%EB%A6%AC%ED%81%98%EB%9F%BC_Day_%EB%A7%A4%ED%95%91.md" target="_blank" rel="noopener">docs/00_커리큘럼_Day_매핑.md</a>.
+    정직하게 밝히는 단순화: 인메모리 색인·그래프(pgvector·Neo4j 대신), 해시 임베딩, 규칙 기반 추출, OAuth 로그인은 화면 서버가 사용자 에이전트를 겸함.</p>
+</section>
 
-<footer><div class="wrap">carpick-rag · 0조 · LG CNS AI캠퍼스 「MCP 기반 Agentic AI」 RAG 프로젝트 예시 · 모든 회사·차량·인물·리콜 번호는 교육용 가상 데이터입니다.</div></footer>
+<footer class="border-t border-line bg-white px-5 py-10">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-sub">
+    <span>carpick-rag · 0조 · LG CNS AI캠퍼스 「MCP 기반 Agentic AI」 RAG 프로젝트 예시 · 모든 회사·차량·인물·리콜 번호는 교육용 가상 데이터입니다.</span>
+    <span>사진 Unsplash · 아이콘 Font Awesome · 글꼴 SUIT(눈누) · Black Han Sans·Rajdhani·JetBrains Mono(Google Fonts)</span>
+  </div>
+</footer>
 <div id="lb"><img alt=""></div>
 
 <script>
 const ROLES = [
-  {k:"appraiser", name:"평가사 김모란", color:"#ff6b2c"},
-  {k:"counselor", name:"상담원 이오리", color:"#1f8a70"},
-  {k:"auditor", name:"품질감사 박미금", color:"#1f3b57"}];
+  {k:"appraiser", name:"평가사 김모란", color:"#F06A1D"},
+  {k:"counselor", name:"상담원 이오리", color:"#2E6BD9"},
+  {k:"auditor", name:"품질감사 박미금", color:"#D7262E"}];
 const Q = ["CP-1003 감가 계산해줘", "CP-1003 리콜 대상이야?", "CP-1003 매입가 얼마야?", "CP-1012 에어백 경고등 이력 있어?", "사고 이력 빼고 안내해줘"];
 const R = (cls, ttl, body) => `<div class="ref ${cls}"><b>${ttl}</b><br>${body}</div>`;
 const tool = `<div class="ln"><span class="tag t-tool">도구</span> <span class="plate">CP-1003</span> (한결 아리아 2021년식)의 추정 시세를 감가 산정 기준으로 계산했습니다.</div>
@@ -342,8 +328,8 @@ const ANS = {
   auditor: [tool, recall, cost, ocr, conceal]};
 let role = "counselor", qi = 0;
 function draw(){
-  document.getElementById("roles").innerHTML = ROLES.map(r => `<div class="role ${r.k===role?'on':''}" data-r="${r.k}"><i style="background:${r.color}"></i>${r.name}</div>`).join("");
-  document.getElementById("qs").innerHTML = Q.map((q,i) => `<div class="q ${i===qi?'on':''}" data-q="${i}">${q}</div>`).join("");
+  document.getElementById("roles").innerHTML = ROLES.map(r => `<button class="chip ${r.k===role?'on':''}" data-r="${r.k}"><i class="dot" style="background:${r.color}"></i>${r.name}</button>`).join("");
+  document.getElementById("qs").innerHTML = Q.map((q,i) => `<button class="chip ${i===qi?'on':''}" data-q="${i}">${q}</button>`).join("");
   document.getElementById("answer").innerHTML = ANS[role][qi];
 }
 document.addEventListener("click", e => {
@@ -354,8 +340,6 @@ document.addEventListener("click", e => {
   if (e.target.id === "lb" || e.target.closest("#lb")) document.getElementById("lb").style.display = "none";
 });
 draw();
-const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), {threshold: .12});
-document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 </script>
 </body>
 </html>

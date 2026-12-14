@@ -3,7 +3,7 @@ from eval.run_eval import cohen_kappa, run
 
 
 def test_golden_gate_and_leakage():
-    rep = run()
+    rep = run(write=False)
     s = rep["summary"]
     assert s["golden_problems"] == [] and s["passed"] == s["golden_size"] == 25
     assert s["quality_gate"]["all_pass"] and s["refusal_accuracy"] == 1.0

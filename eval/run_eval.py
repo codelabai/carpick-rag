@@ -97,7 +97,8 @@ def leakage(questions: list[str], prompt_texts: list[str], threshold: float = 0.
 
 
 # ---------------------------------------------------------------- 실행
-def run() -> dict:
+def run(write: bool = True) -> dict:
+    """평가 전체를 돌린다. 테스트는 write=False 로 불러 커밋된 리포트 파일을 바꾸지 않는다."""
     t0 = time.perf_counter()
     index = KnowledgeIndex().build()
     svc = RagService(index, store=ConversationStore(redis_url=""), cache=AnswerCache(redis_url=""))
@@ -163,8 +164,9 @@ def run() -> dict:
               "eval_leakage": leakage([g["question"] for g in golden], [FEW_SHOT, COT_HINT, SYSTEM_PROMPT]),
               "compare": compare.run_all(index, golden, svc)}
     summary["seconds"] = round(time.perf_counter() - t0, 2)
-    (HERE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    (HERE / "report.md").write_text(to_markdown(report), encoding="utf-8")
+    if write:
+        (HERE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        (HERE / "report.md").write_text(to_markdown(report), encoding="utf-8")
     return report
 
 
@@ -197,7 +199,7 @@ def to_markdown(rep: dict) -> str:
     out += ["", f"## 리랭킹 (Day032): MRR {c['rerank']['before']} → {c['rerank']['after']}", "",
             "## GraphRAG 사용 판단 (Day038)", "", "| 질문 유형 | 벡터만 근거 재현율 | 하이브리드+그래프 |", "|---|---|---|"]
     out += [f"| {k} | {v['vector']} | {v['graph']} |" for k, v in c["graphrag"]["recall"].items()]
-    out += [f"", f"- 판단: {'도입 권장' if c['graphrag']['decision']['use'] else '보류'} — {', '.join(c['graphrag']['decision']['reasons'])}", "",
+    out += ["", f"- 판단: {'도입 권장' if c['graphrag']['decision']['use'] else '보류'} — {', '.join(c['graphrag']['decision']['reasons'])}", "",
             "## 비용 (Day042)", "", "| 모델 | 질문당 원가(원) | 월 3,000건 | 캐시 30% 적중 시 |", "|---|---|---|---|"]
     out += [f"| {m} | {v['per_q']} | {v['monthly']:,} | {v['monthly_cached']:,} |" for m, v in c["cost"].items()]
     out += ["", "## 문항별 결과", "", "| ID | 유형 | 역할 | 질문 | 경로 | 결과 | 거부 |", "|---|---|---|---|---|---|---|"]

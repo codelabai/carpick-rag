@@ -24,7 +24,7 @@ RAG 프로젝트(Day044~055) 전에 배운 Day002~043 기술을 이 프로젝트
 | 016 | Scope challenge·Step-up | 품질감사는 로그인 때 `audit:read` 를 받지 않고, 감사 로그를 열 때 403 힌트를 받아 권한 상승 | `/audit/conversations`, 화면 `quality_tab` | `test_stepup_audit` |
 | 017 | OBO | **해당 없음** — 하위 서비스 호출이 없음. 최종 프로젝트 carpick(MCP 도구 호출)에서 적용 | - | - |
 | 019 | Neo4j·compose healthcheck | 그래프 모델(라벨·관계·속성), Neo4j 용 MERGE 스크립트 내보내기, compose healthcheck | `app/graph/store.py` `docker-compose.yml` | `test_cypher_export` (Neo4j·Docker 실행은 미검증) |
-| 020 | Streamlit 채팅 UI | 5개 탭 '검차 데스크', 사이드바 로그인 과정·요청 여유·캐시 | `ui/app.py` | AppTest·화면 캡처 |
+| 020 | Streamlit 채팅 UI | '검차 베이' 레이아웃: 랜딩(작업자 출입증 로그인), 상단 고정 계기판, BAY 메뉴 6개 = `st.radio`(Font Awesome 아이콘), 계정 메뉴의 로그인 과정·요청 여유·캐시. Tailwind 반응형 | `ui/app.py` `ui/cr_*.py` | 화면 캡처 10장 (1600×1000) |
 | 021 | 백엔드 통합 | 인가 서버 + 리소스 API + 화면을 한 컨테이너에서 자식 프로세스로 기동 | `boot_api()` | 클라우드 배포 |
 | 022 | 인증 실패 6종 | 없음·형식 오류·서명 위조·만료·aud 불일치·iss 불일치 → 401 | `tests/test_api.py` | `test_auth_failures_six` |
 
@@ -32,7 +32,7 @@ RAG 프로젝트(Day044~055) 전에 배운 Day002~043 기술을 이 프로젝트
 
 | Day | 주제 | carpick-rag 적용 | 코드 | 검증 |
 |---|---|---|---|---|
-| 023 | 프롬프트 CoT·Few-shot·ReAct | 시스템 프롬프트 + Few-shot 예시 + CoT 지시, 계획 단계의 생각→행동→관찰 기록(검색 과정 탭) | `llm.py` `service.py` | 화면 '검색 과정' |
+| 023 | 프롬프트 CoT·Few-shot·ReAct | 시스템 프롬프트 + Few-shot 예시 + CoT 지시, 계획 단계의 생각→행동→관찰 기록(BAY 05 검색 과정) | `llm.py` `service.py` | 화면 '검색 과정' |
 | 024 | 공통 Element 스키마 | 6개 파서가 같은 `Element(kind, heading, text, roles, meta)` 를 돌려줌 | `app/ingest/parsers.py` | `test_six_formats_to_common_elements` |
 | 025 | HWPX | 감가 산정 기준: '제n조' 단위 + 표 2개(잔존율·사고 감가) | `parse_hwpx()` | `test_hwpx_articles_and_tables` |
 | 026 | XLSX·PPTX·HTML | 매물대장(시트·행 위치 보존), 정비 교육 PPTX(이미지 '설명 필요' 표시), 리콜 공지 게시판 HTML | `parse_xlsx/pptx/html()` | `test_xlsx_keeps_cell_reference` `test_pptx_marks_images_for_review` |

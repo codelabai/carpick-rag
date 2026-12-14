@@ -18,7 +18,6 @@ from .masking import mask_pii
 from .parsers import parse_file
 
 ROLES = ("appraiser", "counselor", "auditor")
-ROLE_LABEL = {"appraiser": "평가사", "counselor": "상담원", "auditor": "품질감사"}
 AUDITOR = "auditor"  # 품질감사는 감사 목적으로 전체 열람 (마스킹된 상태로만)
 
 
