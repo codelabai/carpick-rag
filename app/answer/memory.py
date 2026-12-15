@@ -44,7 +44,7 @@ class ConversationStore:
     def add(self, user: str, turn: dict) -> None:
         turn = {**turn, "ts": self.clock()}
         if self._r:
-            key = f"carpick:hist:{user}"
+            key = f"carpickrag:hist:{user}"
             self._r.rpush(key, json.dumps(turn, ensure_ascii=False))
             self._r.ltrim(key, -MAX_TURNS, -1)
             self._r.expire(key, self.ttl)
@@ -54,7 +54,7 @@ class ConversationStore:
 
     def get(self, user: str) -> list[dict]:
         if self._r:
-            return [json.loads(x) for x in self._r.lrange(f"carpick:hist:{user}", 0, -1)]
+            return [json.loads(x) for x in self._r.lrange(f"carpickrag:hist:{user}", 0, -1)]
         turns = self._mem.get(user, [])
         if turns and self.clock() - turns[-1]["ts"] >= self.ttl:  # 세션 만료
             self._mem.pop(user, None)
@@ -63,14 +63,14 @@ class ConversationStore:
 
     def clear(self, user: str) -> None:
         if self._r:
-            self._r.delete(f"carpick:hist:{user}")
+            self._r.delete(f"carpickrag:hist:{user}")
         self._mem.pop(user, None)
 
     def all_activity(self) -> list[dict]:
         """품질감사용: 사용자별 대화 활동 요약 (audit:read scope 가 있어야 호출된다)."""
         if self._r:
             data = {k.rsplit(":", 1)[-1]: [json.loads(x) for x in self._r.lrange(k, 0, -1)]
-                    for k in self._r.scan_iter("carpick:hist:*")}
+                    for k in self._r.scan_iter("carpickrag:hist:*")}
         else:
             data = self._mem
         return [{"user": u, "turns": len(ts), "refused": sum(t.get("refused", False) for t in ts),
@@ -89,7 +89,7 @@ class AnswerCache:
     @staticmethod
     def key(role: str, question: str) -> str:
         norm = " ".join(question.split()).lower()
-        return "carpick:ans:" + hashlib.sha256(f"{role}|{norm}".encode()).hexdigest()[:24]
+        return "carpickrag:ans:" + hashlib.sha256(f"{role}|{norm}".encode()).hexdigest()[:24]
 
     def get(self, role: str, question: str) -> dict | None:
         k = self.key(role, question)
