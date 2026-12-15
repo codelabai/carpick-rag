@@ -40,10 +40,10 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
   box-shadow:0 1px 2px rgba(15,20,26,.05)}
 [data-testid="stButton"] button p,[data-testid="stFormSubmitButton"] button p,[data-testid="stDownloadButton"] button p{font-weight:700}
 [data-testid="stButton"] button:hover,[data-testid="stDownloadButton"] button:hover{border-color:var(--hwy)!important;color:var(--hwy)!important;transform:translateY(-1px)}
-[data-testid="stButton"] button[kind="primary"],[data-testid="stFormSubmitButton"] button[kind="primary"]{background:var(--hwy)!important;border-color:var(--hwy)!important;
+[data-testid="stButton"] button[kind^="primary"],[data-testid="stFormSubmitButton"] button[kind^="primary"]{background:var(--hwy)!important;border-color:var(--hwy)!important;
   box-shadow:0 10px 24px -12px rgba(11,107,70,.95)}
-[data-testid="stButton"] button[kind="primary"]:hover,[data-testid="stFormSubmitButton"] button[kind="primary"]:hover{background:var(--hwy-d)!important;border-color:var(--hwy-d)!important}
-[data-testid="stButton"] button[kind="primary"] p,[data-testid="stFormSubmitButton"] button[kind="primary"] p{color:#fff!important;font-weight:800}
+[data-testid="stButton"] button[kind^="primary"]:hover,[data-testid="stFormSubmitButton"] button[kind^="primary"]:hover{background:var(--hwy-d)!important;border-color:var(--hwy-d)!important}
+[data-testid="stButton"] button[kind^="primary"] p,[data-testid="stFormSubmitButton"] button[kind^="primary"] p{color:#fff!important;font-weight:800}
 [data-testid="stButton"] button:disabled{opacity:.45;transform:none}
 [data-testid="stExpander"] details{border:1px solid var(--line)!important;border-radius:14px!important;background:#fff}
 [data-testid="stExpander"] summary{font-weight:700}
