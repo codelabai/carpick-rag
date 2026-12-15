@@ -229,3 +229,18 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
   .cr-sec{padding:44px var(--wrap)}
   .bay-line{grid-template-columns:minmax(0,1fr)}
 }
+
+[data-testid="stElementContainer"]:has(#totop-js) { display: none; }
+/* ---------- 맨 위로 — 고속도로 표지판 ---------- */
+.cr-top { appearance: none; -webkit-appearance: none; margin: 0; font: inherit; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; white-space: nowrap; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; padding: .55rem 1.05rem .55rem .6rem; border: 0; border-radius: 9px; background: #0B6B46; color: #fff;
+  box-shadow: inset 0 0 0 3px #0B6B46, inset 0 0 0 5px #fff, 0 6px 14px -6px rgba(11, 107, 70, .55); font-family: Paperlogy, "SUIT Variable", sans-serif; }
+.cr-top-ar { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 6px; background: #fff; color: #0B6B46;
+  font-size: .95rem; transition: transform .2s ease; }
+.cr-top-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.cr-top-tx b { font-size: .9rem; font-weight: 800; }
+.cr-top-tx small { font-family: Rajdhani, "SUIT Variable", sans-serif; font-size: .72rem; font-weight: 700; letter-spacing: .12em; opacity: .85; }
+.cr-top:hover { background: #12A36A; box-shadow: inset 0 0 0 3px #12A36A, inset 0 0 0 5px #fff, 0 10px 18px -8px rgba(11, 107, 70, .6); transform: translateY(-2px); }
+.cr-top:hover .cr-top-ar { color: #12A36A; transform: translateY(-2px); }
+.cr-top:focus-visible { outline: 3px solid #FFC72C; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cr-top, .cr-top * { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) { .cr-top { margin-left: auto; } }
