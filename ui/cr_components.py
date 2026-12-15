@@ -4,7 +4,7 @@
   - 랜딩은 정비소 사진 히어로 + '검차 라인'(입고 → 권한 검사 → 경로 선택 → 근거 확인 → 출고) + 작업자 출입증 로그인
   - 본 화면은 상단 고정 '계기판'(시스템 경고등) + 왼쪽 BAY 메뉴 + 작업 화면, 답변 경로는 실제 도로표지 모양(원·사각·팔각)
   - 매물 점검은 검차 리프트 위 차체 평면도(교환 X · 판금 W)와 윈도 스티커형 제원표
-- load_assets(): 웹폰트(눈누 SUIT, 구글 Black Han Sans·Rajdhani·JetBrains Mono)·Font Awesome → theme.css → tailwind.css
+- load_assets(): 웹폰트(눈누 SUIT, 눈누 Paperlogy, 구글 Rajdhani·JetBrains Mono)·Font Awesome → theme.css → tailwind.css
 - show(): HTML 조각을 그린다(st.markdown). 인라인 SVG(평면도·게이지)를 지우지 않도록 st.html 대신 마크다운 경로를 쓴다.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ UI = Path(__file__).resolve().parent
 ASSETS = UI / "assets"
 WEB_FONTS = ("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css",   # 눈누 · SUIT(본문)
              "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css",
-             "https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap",
+             "https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap",
              "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css")
 INK, HAZARD = "#0F141A", "#FFC72C"
 

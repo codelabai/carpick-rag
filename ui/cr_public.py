@@ -179,4 +179,4 @@ def footer() -> None:
     show("<div class='border-0 border-t border-solid border-line bg-white px-5 py-10'><div class='mx-auto flex max-w-site flex-wrap items-center justify-between gap-6'>"
          f"{brand(32, sub='카픽모빌리티 검차 데스크')}"
          "<div class='text-[.78rem] leading-relaxed text-sub'>모든 데이터는 교육용 가상 데이터입니다 · 로그인은 화면 서버가 PKCE 흐름을 대신 수행하는 데모 방식<br>"
-         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 SUIT(눈누) · Black Han Sans·Rajdhani·JetBrains Mono(Google Fonts)</div></div></div>")
+         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 SUIT·Paperlogy(눈누) · Rajdhani·JetBrains Mono(Google Fonts)</div></div></div>")

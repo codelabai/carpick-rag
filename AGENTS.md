@@ -28,6 +28,6 @@
 - **sticky** 는 컨테이너가 아니라 감싼 래퍼에(`[data-testid=stLayoutWrapper]:has(.st-key-topbar)`), 최상위 블록 간격은 `:has(.st-key-topbar)` 로 0.
 - **라디오 메뉴 아이콘**은 `nav_icons(key, icons)` 가 Font Awesome 유니코드로 `::before` CSS 를 만든다(`stRadioOption:has(input[value='n'])`) — 새 아이콘은 `FA_CODE` 에 추가.
 - `/graph/query`·`/chat` 은 토큰 버킷 대상 — 화면이 다시 그려질 때마다 부르지 말고 결과를 세션에 둔다(`ss.gq`).
-- **폰트·아이콘·사진**: 본문 SUIT Variable(눈누) · 제목 Black Han Sans · 숫자 Rajdhani · 코드 JetBrains Mono(구글) · Font Awesome 6.7.2 Free · 사진 Unsplash(`cr_components.IMG`).
+- **폰트·아이콘·사진**: 본문 SUIT Variable(눈누) · 제목 Paperlogy 8 ExtraBold(눈누 — Black Han Sans 는 작은 제목에서 속공간이 메워져 교체) · 숫자 Rajdhani · 코드 JetBrains Mono(구글) · Font Awesome 6.7.2 Free · 사진 Unsplash(`cr_components.IMG`).
 - **스크린샷 검증**: `pip install playwright` 후 설치된 Chrome(`channel="chrome"`)으로 1440 · 900 · 390 폭 확인. `docs/images/` 10장은 1600×1000.
 - **파이썬 UI 모듈을 고친 뒤에는 Streamlit 을 재시작**하고 확인할 것(cr_* 모듈은 다시 불러오지 않는다).

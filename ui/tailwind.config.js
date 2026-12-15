@@ -26,7 +26,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['"SUIT Variable"', '"Pretendard Variable"', "-apple-system", "system-ui", '"Malgun Gothic"', "sans-serif"],
-        display: ['"Black Han Sans"', '"SUIT Variable"', "sans-serif"],
+        display: ['"Paperlogy"', '"SUIT Variable"', "sans-serif"],
         num: ['"Rajdhani"', '"SUIT Variable"', "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "Consolas", "monospace"],
       },

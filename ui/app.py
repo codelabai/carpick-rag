@@ -9,7 +9,7 @@ API(:8010)·인가 서버(:8011)가 떠 있지 않으면 boot_api() 가 두 서�
 - cr_pages   : 매물 점검(검차 리프트) · 관계 그래프(Text2Cypher) · 지식 창고 · 검색 과정 · 품질·감사(step-up)
 - cr_client  : 세션 상태 · API · OAuth 2.1 + PKCE + OIDC · SSE      cr_components : 디자인 부품(도로표지·번호판·평면도·속도계)
 디자인: Tailwind 유틸리티(ui/tailwind.css, `npm run build:css` 로 생성) + theme.css(위젯·테마 장식)
-· SUIT(눈누) · Black Han Sans·Rajdhani·JetBrains Mono(구글 폰트) · Font Awesome · Unsplash.
+· SUIT·Paperlogy(눈누) · Rajdhani·JetBrains Mono(구글 폰트) · Font Awesome · Unsplash.
 """
 from __future__ import annotations
 

@@ -194,7 +194,7 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 
 | 자산 | 출처 |
 |---|---|
-| 글꼴 | 본문 SUIT Variable(눈누) · 제목 Black Han Sans · 숫자 Rajdhani · 번호판/코드 JetBrains Mono(Google Fonts) |
+| 글꼴 | 본문 SUIT Variable(눈누) · 제목 Paperlogy 8 ExtraBold(눈누) · 숫자 Rajdhani · 번호판/코드 JetBrains Mono(Google Fonts) |
 | 아이콘 · 사진 | Font Awesome 6.7.2 Free · Unsplash(정비소·공구 벽·엔진·렌치 사진). 로고·파비콘은 노란 마름모 주의표지 안의 자동차(`ui/assets/make_brand.py`) |
 | 스타일 | Tailwind CSS 3.4(`ui/tailwind.css` 를 미리 빌드해 커밋 — Cloud 에 Node 불필요) + `ui/theme.css`(Streamlit 위젯·도로표지·번호판·출입증·검차 라인) |
 | 색 | 아스팔트 `#11161D` · 주의표지 황색 `#FFC72C`(브랜드) · 고속도로 녹색 `#0B6B46`(주 버튼) · 경로색 검색 코발트 · 그래프 녹색 · 도구 주황 · 정책 빨강 |

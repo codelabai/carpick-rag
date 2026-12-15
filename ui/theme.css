@@ -5,6 +5,9 @@
    레이아웃은 st.container(key=...) 가 붙이는 .st-key-... 클래스로 잡는다(Streamlit 내부 해시 클래스에 기대지 않는다).
    주의: 이 파일은 st.html 로 주입된다 — 부등호 문자(자식 결합자 포함)를 쓰면 DOMPurify 가 style 태그를 통째로 지운다. */
 
+/* 제목 글꼴 Paperlogy 8 ExtraBold(눈누, OFL). Black Han Sans 는 획이 두꺼워 작은 제목에서 받침·모음 속공간이 메워졌다(근거로 → 근거■). 한 굵기만 쓰므로 범위로 선언해 어떤 font-weight 에서도 같은 면을 쓰고 가짜 굵게를 막는다 */
+@font-face{font-family:"Paperlogy";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
 :root{
   --ink:#0F141A;--ink2:#2B3442;--sub:#5B6577;--muted:#94A0B4;--line:#E4E7EC;--cloud:#EDF0F3;--paper:#F4F5F7;
   --asphalt:#11161D;--asphalt2:#19202A;--asphalt3:#252E3A;
