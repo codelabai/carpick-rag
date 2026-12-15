@@ -33,8 +33,8 @@ def system_popover(h: dict) -> None:
         model = str(h.get("model") or "-")
         rows = [("fa-server", "리소스 API", ok, f"boot: {ss.get('boot', '-')}"),
                 ("fa-robot", "언어 모델", not model.startswith("mock"), model + (" (모의 모드)" if model.startswith("mock") else "")),
-                ("fa-database", "검색 색인", bool(h.get("chunks")), f"문서 {h.get('docs', 0)}종 · 청크 {h.get('chunks', 0)}개"),
-                ("fa-diagram-project", "지식 그래프", bool(g), f"노드 {g.get('nodes', 0)} · 관계 {g.get('edges', 0)}"),
+                ("fa-database", "검색 색인", bool(h.get("chunks")), f"문서 {h.get('docs', 0)}종 · 청크 {h.get('chunks', 0)}개 · {h.get('index_store') or '-'}"),
+                ("fa-diagram-project", "지식 그래프", bool(g), f"노드 {g.get('nodes', 0)} · 관계 {g.get('edges', 0)} · {h.get('graph_store') or '-'}"),
                 ("fa-clock-rotate-left", "대화 기록", True, h.get("memory") or "-")]
         show("<div class='mb-2 text-[.95rem] font-extrabold text-ink'>시스템 상태</div>" + "".join(
             f"<div class='flex items-center justify-between gap-3 border-0 border-b border-dashed border-line py-2'>"

@@ -26,6 +26,12 @@ class Settings:
     gemini_model: str = field(default_factory=lambda: _env("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     openai_model: str = field(default_factory=lambda: _env("OPENAI_MODEL", "gpt-4o-mini"))
     redis_url: str = field(default_factory=lambda: _env("REDIS_URL"))
+    # 지식 색인 저장소 (Day014 PostgreSQL + pgvector) — 비우면 data/raw 파일에서 직접 만든다
+    database_url: str = field(default_factory=lambda: _env("CARPICK_DATABASE_URL") or _env("DATABASE_URL"))
+    # 그래프 질의 엔진 (Day018~019 Neo4j 5) — 비우면 인메모리 실행기
+    neo4j_uri: str = field(default_factory=lambda: _env("NEO4J_URI"))
+    neo4j_username: str = field(default_factory=lambda: _env("NEO4J_USERNAME") or _env("NEO4J_USER"))
+    neo4j_password: str = field(default_factory=lambda: _env("NEO4J_PASSWORD"))
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8011"))      # 인가 서버
     resource_uri: str = field(default_factory=lambda: _env("RESOURCE_URI", "https://carpick-rag.local/api"))
     # 토큰 버킷 (Day010): 순간 10회까지 허용, 이후 초당 0.5회씩 충전

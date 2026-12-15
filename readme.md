@@ -39,7 +39,7 @@
 
 | 골든셋 | Ragas 4지표 (게이트 0.85) | 정보 유출 | 개인정보 원문 | p95 | 테스트 |
 |---|---|---|---|---|---|
-| **25 / 25** | 1.0 · 0.982 · 0.905 · 0.911 **전체 통과** | **0건** | **0건** | **11ms** | **56 passed** |
+| **25 / 25** | 1.0 · 0.982 · 0.905 · 0.911 **전체 통과** | **0건** | **0건** | **11ms** | **79 passed** |
 
 ---
 
@@ -79,7 +79,7 @@
 | **이오리** | 데이터 엔지니어 | ① 인입 | 가상 문서 15종(6개 형식), 공통 Element, OCR 폴백, 마스킹(차량번호), 청킹 4종 | `app/ingest/` `data/` |
 | **박미금** | 검색 엔지니어 | ②③ 검색·그래프 | 3채널 하이브리드, 리랭커, 그래프 스키마·추출 검증, Text2Cypher·Cypher 실행기 | `app/search/` `app/graph/` |
 | **홍기흥** | 백엔드 엔지니어 | ⑤ 보안·API | 인가 서버(PKCE·OIDC), PRM·step-up, 토큰 버킷, SSE·WebSocket, 배포 | `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가 | '검차 베이' UI(검차 라인·작업자 출입증·계기판 경고등·BAY 메뉴·도로표지 경로, Tailwind 반응형), Ragas·보정·비교 실험, pytest 56개 | `ui/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가 | '검차 베이' UI(검차 라인·작업자 출입증·계기판 경고등·BAY 메뉴·도로표지 경로, Tailwind 반응형), Ragas·보정·비교 실험, pytest 79개 | `ui/` `eval/` `tests/` |
 
 ---
 
@@ -89,8 +89,9 @@
 |---|---|---|---|
 | API | FastAPI 0.166 + Pydantic 2.14 | scope 의존성을 선언적으로, 그래프 스키마 검증도 같은 Pydantic | Flask |
 | 인증 | OAuth 2.1 + PKCE + OIDC, RS256·JWKS | 커리큘럼 Day009~016 그대로. 인가 서버와 리소스 서버 분리 | Keycloak (운영) |
-| 검색 | BM25 + 해시 임베딩 + 그래프 → RRF + 리랭커 | 키 없이 결정적으로 동작, 채널별 기여를 화면에 표시 | pgvector + 실제 임베딩 |
-| 그래프 | 인메모리 그래프 + 표준 Cypher 부분집합 실행기 | 설치 없이 Text2Cypher 전 과정 실습, Neo4j 로 옮길 스크립트 제공 | Neo4j AuraDB |
+| 검색 | BM25 + 해시 임베딩 + 그래프 → RRF + 리랭커 | 키 없이 결정적으로 동작, 채널별 기여를 화면에 표시 | 실제 임베딩 모델 |
+| 지식 색인 | 파일 생성이 기본, `CARPICK_DATABASE_URL` 이면 PostgreSQL+pgvector 저장·적재 | 무설치 기본 유지, 설정하면 기동 빠름(673→346ms)·인스턴스 공유. 연결 실패 시 파일로 자동 전환 | Neon (운영) |
+| 그래프 | 인메모리 + 표준 Cypher 부분집합 실행기, `NEO4J_URI` 이면 Neo4j 동기화·실제 질의 | 설치 없이 Text2Cypher 전 과정 실습, 같은 질의가 Neo4j 에서도 돈다 | Neo4j AuraDB (운영) |
 | 문서 파싱 | openpyxl + 표준 라이브러리(zipfile·xml·html.parser) | PPTX·HWPX 가 ZIP+XML 임을 직접 보여 줌 | Unstructured·Upstage |
 | 대화·캐시 | Redis (없으면 메모리, 같은 인터페이스) | TTL 세션·캐시 | - |
 | 화면 | Streamlit 1.68 + Tailwind CSS 3.4(사전 빌드) + SVG·Graphviz | 차체 평면도·관계 그래프를 코드로 그림, 유틸리티 클래스로 반응형 카드 레이아웃 | React |
@@ -240,14 +241,14 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 | 숫자는 도구가 계산 | 지어낸 숫자 0 | 규칙에 없는 계산 불가 | 감가는 규정이 정한 계산식이 있음 |
 | 결과 줄(▸)은 근거 경로로 검증 | 계산·조회 결과를 정직하게 표시 | 문장 대조 검증 대상에서 제외(2문항) | 계산값은 원문에 '문장'으로 존재하지 않음 — 리포트에 제외 사실 명시 |
 | OAuth 데모 단순화 | 단일 포트(Streamlit Cloud)에서 동작 | 화면 서버가 비밀번호를 봄 | 흐름(code·verifier·state·nonce·aud)은 스펙 그대로, 문서에 명시 |
-| 인메모리 색인·그래프 | 설치 없이 실행, 기동 90ms | 대용량·다중 서버 불가 | 문서 15종 규모. Neo4j 스크립트로 이전 경로 제공 |
+| 색인·그래프는 파생물, DB 는 선택 | 설치 없이 실행, DB 연결 실패해도 파일·메모리로 자동 전환 | 대용량은 무리 | 문서 15종 규모. Neon·AuraDB 연결 시 `/health` 와 화면 계기판에 backend 표시 |
 
 ---
 
 ## 9. 테스트 방법과 결과
 
 ```bash
-.venv\Scripts\python -m pytest -q        # 56 passed (약 6초)
+.venv\Scripts\python -m pytest -q        # 79 passed (약 27초, pgserver 없으면 77 passed + 2 skipped)
 .venv\Scripts\python -m eval.run_eval    # eval/report.json · report.md
 ```
 
@@ -347,17 +348,17 @@ npm install && npm run build:css                                         # ui/*.
 ```text
 carpick-rag/
 ├─ app/
-│  ├─ ingest/      ① parsers(6종·Element) · ocr · masking · chunking(4종) · index        (이오리)
+│  ├─ ingest/      ① parsers(6종·Element) · ocr · masking · chunking(4종) · index · pgindex   (이오리)
 │  ├─ search/      ② textutil · bm25 · embedding(3종) · retriever(권한→3채널→RRF→리랭킹) (박미금)
-│  ├─ graph/       ③ schema · extract · store(Neo4j 내보내기) · cypher(Text2Cypher·실행기) (박미금)
+│  ├─ graph/       ③ schema · extract · store · cypher(Text2Cypher·실행기) · neo4jstore(동기화·canonical) (박미금)
 │  ├─ answer/      ④ policy · tools(감가·리콜) · llm · memory(TTL·캐시) · service(계획)   (김모란)
 │  ├─ security/    ⑤ aserver(OAuth·OIDC) · pkce · oidc · tokens · ratelimit(토큰 버킷)     (홍기흥)
 │  ├─ main.py      리소스 API (PRM·step-up·SSE·WebSocket)                                 (홍기흥)
-│  ├─ domain.py    차종·부품·식별자 마스터 / config.py / buildsig.py
+│  ├─ domain.py    차종·부품·식별자 마스터 / config.py / buildsig.py / db.py(Postgres 스키마)
 ├─ ui/             app.py(부팅·라우터) · cr_public(랜딩) · cr_shell(셸·상담) · cr_pages(BAY 02~06) · cr_client(API·OAuth·SSE)
 │                  cr_components(도로표지·번호판·평면도·속도계) · theme.css · tailwind.* · assets/(로고·파비콘)    (최강남)
 ├─ eval/           golden.jsonl(25) · calibration.jsonl · ragas_lite · compare · run_eval   (최강남)
-├─ tests/          pytest 56개                                                              (최강남)
+├─ tests/          pytest 79개                                                              (최강남)
 ├─ data/           make_data.py · manifest.json · raw/(15종: xlsx·scan·html·md·pptx·hwpx)   (이오리)
 ├─ docs/           00 Day 매핑 · 01~06 단계 문서 · images/
 ├─ streamlit_app.py · run.bat · Dockerfile · docker-compose.yml · requirements.txt
@@ -374,9 +375,9 @@ carpick-rag/
 | 규칙 기반 엔티티 추출 | 문장 패턴이 바뀌면 관계를 놓침 | LLM 추출 + 같은 스키마 검증 |
 | 템플릿 Text2Cypher (7개 의도) | 자유 질문 폭이 좁음 | LLM 생성 + `validate()` + 실패 시 템플릿·검색 폴백 |
 | 운영 색인은 recursive 청킹 | 비교 실험에서는 parent-child 가 더 좋음(0.786) | parent-child 전환 후 골든셋 재측정 |
-| 인메모리 색인·그래프 | 대용량·다중 서버 불가 | pgvector + Neo4j AuraDB (`/graph/export.cypher`) |
+| 기본 인메모리 색인·그래프 | 대용량·다중 서버 불가 | `CARPICK_DATABASE_URL`·`NEO4J_URI` 설정으로 PostgreSQL+pgvector·Neo4j 사용(이미 구현) — pgvector 경로는 pgserver 실DB 로 검증, Neo4j 서버 연결은 미검증 |
 | 인가 서버 키를 기동마다 생성 | 재시작하면 기존 토큰 무효 | OIDC 제품·키 회전 |
-| Docker·Redis·Neo4j 실행 미검증 | 작성 PC 에 해당 환경 없음 | 해당 환경에서 compose 검증 |
+| Docker compose·Neo4j 서버 실연결 미검증 | 작성 PC 에 Docker·Neo4j 서버 없음 (Postgres·pgvector 는 pgserver 로 검증) | 해당 환경에서 compose·AuraDB 검증 |
 
 ### 최종 프로젝트 carpick 으로
 

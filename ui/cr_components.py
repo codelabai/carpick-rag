@@ -165,8 +165,8 @@ def lamps(h: dict, boot: str = "-") -> str:
     model = str(h.get("model") or "-")
     g = h.get("graph") or {}
     items = [("fa-server", "API", ok, f"리소스 API · boot {boot}"), ("fa-robot", "LLM", not model.startswith("mock"), f"언어 모델 · {model}"),
-             ("fa-database", "색인", bool(h.get("chunks")), f"검색 색인 · 문서 {h.get('docs', 0)}종 · 청크 {h.get('chunks', 0)}개"),
-             ("fa-diagram-project", "그래프", bool(g), f"지식 그래프 · 노드 {g.get('nodes', 0)} · 관계 {g.get('edges', 0)}"),
+             ("fa-database", "색인", bool(h.get("chunks")), f"검색 색인 · 문서 {h.get('docs', 0)}종 · 청크 {h.get('chunks', 0)}개 · {h.get('index_store') or '-'}"),
+             ("fa-diagram-project", "그래프", bool(g), f"지식 그래프 · 노드 {g.get('nodes', 0)} · 관계 {g.get('edges', 0)} · {h.get('graph_store') or '-'}"),
              ("fa-clock-rotate-left", "기록", True, f"대화 기록 · {h.get('memory') or '-'}")]
     return "<div class='lamps'>" + "".join(
         f"<span class='lamp {'on' if state else 'warn'}' title='{esc(tip)} — {'정상' if state else '대체 동작(모의·메모리)'}'>{icon(ico)}<em>{label}</em></span>"

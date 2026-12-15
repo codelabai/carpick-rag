@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from .answer.service import RagService
 from .answer.tools import estimate_depreciation, vehicle_profile
 from .config import ROOT, settings
-from .graph.cypher import run, text2cypher
+from .graph.cypher import text2cypher
 from .ingest.index import KnowledgeIndex
 from .search.retriever import search
 from .security.ratelimit import TokenBucket
@@ -39,19 +39,37 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 class State:
     service: RagService | None = None
     index_ms: float = 0.0
+    runner = None       # graph.neo4jstore.MemoryGraphRunner | Neo4jRunner — /graph/* 질의 실행기
+    neo4j_synced = ""   # 'synced' | 'current' | '' — 이번 기동에서 Neo4j 동기화 결과
 
 
 state = State()
 bucket = TokenBucket(settings.bucket_capacity, settings.bucket_refill_per_sec)
 
 
+def _setup_graph_runner(index):
+    """NEO4J_URI 가 있고 연결되면 그래프를 동기화하고 Neo4j 실행기를, 아니면 메모리 실행기를 돌려준다."""
+    from .graph.neo4jstore import MemoryGraphRunner, Neo4jRunner, connect_neo4j, sync_graph
+    driver = connect_neo4j(settings.neo4j_uri, settings.neo4j_username, settings.neo4j_password)
+    if driver is None:
+        return MemoryGraphRunner(index.graph), ""
+    try:
+        result = sync_graph(driver, index.graph, index.fp)
+        return Neo4jRunner(driver), result
+    except Exception as e:
+        log.warning(json.dumps({"event": "neo4j_sync_failed", "reason": type(e).__name__}))
+        return MemoryGraphRunner(index.graph), ""
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     t = time.perf_counter()
     index = await KnowledgeIndex().build_async()
+    state.runner, state.neo4j_synced = await asyncio.to_thread(_setup_graph_runner, index)
     state.service = RagService(index)
     state.index_ms = round((time.perf_counter() - t) * 1000)
-    log.info(json.dumps({"event": "index_ready", "chunks": len(index.chunks), "ms": state.index_ms}))
+    log.info(json.dumps({"event": "index_ready", "chunks": len(index.chunks), "ms": state.index_ms,
+                         "index_store": index.backend, "graph_store": state.runner.backend}))
     yield
 
 
@@ -138,6 +156,8 @@ def health():
     return {"status": "ok" if s else "starting", "chunks": len(s.index.chunks) if s else 0,
             "docs": len(s.index.docs) if s else 0, "model": s.llm.name if s else None,
             "memory": s.store.backend if s else None, "embedder": s.index.embedder.name if s else None,
+            "index_store": s.index.backend if s else None, "postgres": (s.index.pg or None) if s else None,
+            "graph_store": state.runner.backend if state.runner else None, "neo4j_synced": state.neo4j_synced or None,
             "graph": s.index.graph.stats() if s else None, "index_ms": state.index_ms, "build": _build_sig()}
 
 
@@ -255,7 +275,7 @@ def graph_query(body: AskIn, user: User = Depends(limited), s: RagService = Depe
     """자연어 → Text2Cypher → 실행 (Day037). 해당 의도가 없으면 matched=False."""
     out = []
     for intent, cy, params in text2cypher(body.question):
-        r = run(s.index.graph, cy, params, user.role)
+        r = state.runner.run(cy, params, user.role)
         out.append({"intent": intent, "cypher": cy, "params": params, "columns": r.columns, "rows": r.rows,
                     "evidence": r.evidence, "error": r.error, "paths": r.paths})
     focus = sorted({n for q in out for p in q["paths"] for n in p})
@@ -266,7 +286,7 @@ def graph_query(body: AskIn, user: User = Depends(limited), s: RagService = Depe
 @app.post("/graph/cypher")
 def graph_cypher(body: CypherIn, user: User = Depends(limited), s: RagService = Depends(svc)):
     """직접 입력한 Cypher 실행 — 읽기 전용 검사(쓰기 절·스키마 밖·LIMIT)를 통과해야 한다."""
-    r = run(s.index.graph, body.cypher, body.params, user.role)
+    r = state.runner.run(body.cypher, body.params, user.role)
     return {"columns": r.columns, "rows": r.rows, "evidence": r.evidence, "error": r.error}
 
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>carpick-rag — 중고차 검차 데스크 지식 챗봇 | 0조 포트폴리오</title>
-<meta name="description" content="중고차 평가사·상담원을 위한 사내 지식 RAG. 6형식 문서(스캔 OCR 포함), 권한 3겹, Text2Cypher GraphRAG, 감가 계산 도구, 이력 은폐 거부. 골든셋 25/25, Ragas 게이트 통과, 유출 0건, pytest 56개.">
+<meta name="description" content="중고차 평가사·상담원을 위한 사내 지식 RAG. 6형식 문서(스캔 OCR 포함), 권한 3겹, Text2Cypher GraphRAG, 감가 계산 도구, 이력 은폐 거부. 골든셋 25/25, Ragas 게이트 통과, 유출 0건, pytest 79개.">
 <link rel="icon" type="image/png" href="ui/assets/favicon.png">
 <link rel="icon" type="image/svg+xml" href="ui/assets/mark.svg">
 <link rel="apple-touch-icon" href="ui/assets/apple-touch-icon.png">
@@ -89,7 +89,7 @@ body{word-break:keep-all}
     <div class="mt-10 grid max-w-2xl grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
       <div><b class="block font-num text-3xl text-white">25/25</b><span class="text-xs text-white/55">골든셋</span></div>
       <div><b class="block font-num text-3xl text-hazard">0건</b><span class="text-xs text-white/55">정보 유출</span></div>
-      <div><b class="block font-num text-3xl text-white">56</b><span class="text-xs text-white/55">pytest</span></div>
+      <div><b class="block font-num text-3xl text-white">79</b><span class="text-xs text-white/55">pytest</span></div>
       <div><b class="block font-num text-3xl text-white">0.85↑</b><span class="text-xs text-white/55">Ragas 게이트</span></div>
     </div>
   </div>
@@ -200,7 +200,7 @@ body{word-break:keep-all}
   <div class="mt-8 grid gap-3 md:grid-cols-5">
     <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">01 · ingest</span><h3 class="mt-1 font-extrabold">인입</h3><p class="mt-1 text-xs leading-relaxed text-sub">파서 6종 → 공통 Element, OCR 폴백, 마스킹 5종(차량번호 포함), 청킹 4종</p><span class="mt-2 block text-xs font-bold text-muted">이오리</span></div>
     <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">02 · search</span><h3 class="mt-1 font-extrabold">검색</h3><p class="mt-1 text-xs leading-relaxed text-sub">권한 사전 필터 → BM25·벡터·그래프 → RRF → 리랭킹</p><span class="mt-2 block text-xs font-bold text-muted">박미금</span></div>
-    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">03 · graph</span><h3 class="mt-1 font-extrabold">그래프</h3><p class="mt-1 text-xs leading-relaxed text-sub">제약 스키마 추출·검증, Text2Cypher, 읽기 전용 실행기, Neo4j 내보내기</p><span class="mt-2 block text-xs font-bold text-muted">박미금</span></div>
+    <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">03 · graph</span><h3 class="mt-1 font-extrabold">그래프</h3><p class="mt-1 text-xs leading-relaxed text-sub">제약 스키마 추출·검증, Text2Cypher, 읽기 전용 실행기, Neo4j 동기화·실제 질의(선택)</p><span class="mt-2 block text-xs font-bold text-muted">박미금</span></div>
     <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">04 · answer</span><h3 class="mt-1 font-extrabold">답변</h3><p class="mt-1 text-xs leading-relaxed text-sub">거부 정책, 감가·리콜 도구, 인용 무결성, TTL 세션·역할별 캐시</p><span class="mt-2 block text-xs font-bold text-muted">김모란</span></div>
     <div class="rounded-2xl border border-line bg-white p-5 shadow-soft"><span class="font-num text-sm font-bold text-hazard-dark">05 · security</span><h3 class="mt-1 font-extrabold">보안</h3><p class="mt-1 text-xs leading-relaxed text-sub">OAuth 2.1+PKCE, OIDC nonce, PRM, aud 바인딩, step-up, 토큰 버킷</p><span class="mt-2 block text-xs font-bold text-muted">홍기흥</span></div>
   </div>
@@ -283,11 +283,11 @@ body{word-break:keep-all}
     <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-cobalt"></div><div class="p-5"><img src="ui/assets/avatar_lee.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">이오리</b><span class="text-xs text-sub">데이터 엔지니어 — 문서 15종(6형식), 공통 Element, OCR 폴백, 마스킹</span></div></div>
     <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-stop"></div><div class="p-5"><img src="ui/assets/avatar_park.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">박미금</b><span class="text-xs text-sub">검색 엔지니어 — 3채널 하이브리드, 리랭커, 그래프 스키마, Text2Cypher</span></div></div>
     <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-hwy"></div><div class="p-5"><img src="ui/assets/avatar_bot.png" alt="" class="h-14 w-14 rounded-full"><b class="mt-3 block">홍기흥</b><span class="text-xs text-sub">백엔드 엔지니어 — OAuth·OIDC 인가 서버, PRM·step-up, SSE·WebSocket, 배포</span></div></div>
-    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-hazard"></div><div class="p-5"><img src="ui/assets/mark.svg" alt="" class="h-14 w-14"><b class="mt-3 block">최강남</b><span class="text-xs text-sub">프론트엔드 · QA — 검차 베이 UI, Ragas·보정·비교 실험, pytest 56개</span></div></div>
+    <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><div class="h-2 bg-hazard"></div><div class="p-5"><img src="ui/assets/mark.svg" alt="" class="h-14 w-14"><b class="mt-3 block">최강남</b><span class="text-xs text-sub">프론트엔드 · QA — 검차 베이 UI, Ragas·보정·비교 실험, pytest 79개</span></div></div>
   </div>
   <p class="mt-8 text-sm leading-relaxed text-sub">커리큘럼 Day002~043 범위 — 비동기·FastAPI·스트리밍·OAuth 2.1·PKCE·OIDC·MCP 인가 규격(PRM·aud·Confused Deputy·step-up)·Redis 패턴·문서 파싱(HWPX·XLSX·PPTX·OCR)·청킹·임베딩·하이브리드·리랭킹·ACL·인용 무결성·GraphRAG·Ragas.
     기술마다 Day 번호와 파일을 대응시킨 표: <a class="font-bold text-hwy" href="https://github.com/codelabai/carpick-rag/blob/main/docs/00_%EC%BB%A4%EB%A6%AC%ED%81%98%EB%9F%BC_Day_%EB%A7%A4%ED%95%91.md" target="_blank" rel="noopener">docs/00_커리큘럼_Day_매핑.md</a>.
-    정직하게 밝히는 단순화: 인메모리 색인·그래프(pgvector·Neo4j 대신), 해시 임베딩, 규칙 기반 추출, OAuth 로그인은 화면 서버가 사용자 에이전트를 겸함.</p>
+    정직하게 밝히는 단순화: 색인·그래프는 파일·인메모리가 기본(설정하면 PostgreSQL+pgvector·Neo4j), 해시 임베딩, 규칙 기반 추출, OAuth 로그인은 화면 서버가 사용자 에이전트를 겸함.</p>
 </section>
 
 <footer class="border-t border-line bg-white px-5 py-10">

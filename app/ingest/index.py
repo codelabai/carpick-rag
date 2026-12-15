@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -64,13 +65,17 @@ class DocInfo:
 
 
 class KnowledgeIndex:
-    def __init__(self, data_dir: Path | None = None, embedder: HashEmbedder | None = None):
+    def __init__(self, data_dir: Path | None = None, embedder: HashEmbedder | None = None, database_url: str | None = None):
         self.data_dir = data_dir or settings.data_dir
         self.embedder = embedder or HashEmbedder()
+        self.database_url = settings.database_url if database_url is None else database_url
         self.chunks: list[Chunk] = []
         self.docs: dict[str, DocInfo] = {}
         self.bm25: BM25 | None = None
-        self.graph = None  # graph.store.KnowledgeGraph — build 후 채워진다
+        self.graph = None      # graph.store.KnowledgeGraph — build 후 채워진다
+        self.fp = ""           # 원천 데이터+규칙 지문 — Postgres 적재·Neo4j 동기화의 기준
+        self.backend = "files" # files | postgres — 이번 기동에서 색인을 어디서 적재했는가
+        self.pg: dict = {}     # Postgres 연결 정보(비밀번호 제외)와 벡터 열 형태 — /health 표시용
 
     async def _load_doc(self, m: dict) -> tuple[DocInfo, list[Chunk]]:
         path = self.data_dir / "raw" / m["path"]
@@ -98,18 +103,58 @@ class KnowledgeIndex:
         info.chunks = len(chunks)
         return info, chunks
 
+    async def _connect_pg(self):
+        """Postgres 가 설정되어 있으면 연결·스키마를 준비한다. 실패하면 None — 색인은 파생물이라 파일로 전환해도 안전하다."""
+        if not self.database_url:
+            return None, ""
+        from ..db import backend_info
+        try:
+            conn, vtype = await asyncio.to_thread(self._prepare_pg)
+            self.pg = {**backend_info(self.database_url), "vector_type": vtype}
+            return conn, vtype
+        except Exception as e:
+            logging.getLogger("carpick").warning(json.dumps({"event": "postgres_fallback", "reason": type(e).__name__}))
+            return None, ""
+
+    def _prepare_pg(self):
+        from ..db import connect_postgres, migrate
+        conn = connect_postgres(self.database_url)
+        return conn, migrate(conn)
+
     async def build_async(self) -> "KnowledgeIndex":
-        manifest = json.loads((self.data_dir / "manifest.json").read_text(encoding="utf-8"))
-        results = await asyncio.gather(*(self._load_doc(m) for m in manifest["documents"]))
-        self.docs, self.chunks = {}, []
-        for info, chunks in results:
-            self.docs[info.doc_id] = info
-            self.chunks.extend(chunks)
-        for c in self.chunks:
-            c.vector = self.embedder.embed(f"{c.title} {c.heading} {c.text}")
+        from .pgindex import fingerprint, load_index, save_index, stored_fingerprint
+        self.fp = await asyncio.to_thread(fingerprint, self.data_dir, self.embedder, settings.chunk_max_chars)
+        conn, vtype = await self._connect_pg()
+        loaded = False
+        if conn is not None:
+            try:
+                if await asyncio.to_thread(stored_fingerprint, conn) == self.fp:
+                    self.docs, self.chunks = await asyncio.to_thread(load_index, conn, vtype)
+                    self.backend = "postgres"
+                    loaded = True
+            except Exception as e:
+                logging.getLogger("carpick").warning(json.dumps({"event": "postgres_load_failed", "reason": type(e).__name__}))
+                loaded = False
+        if not loaded:
+            self.backend = "files"
+            manifest = json.loads((self.data_dir / "manifest.json").read_text(encoding="utf-8"))
+            results = await asyncio.gather(*(self._load_doc(m) for m in manifest["documents"]))
+            self.docs, self.chunks = {}, []
+            for info, chunks in results:
+                self.docs[info.doc_id] = info
+                self.chunks.extend(chunks)
+            for c in self.chunks:
+                c.vector = self.embedder.embed(f"{c.title} {c.heading} {c.text}")
+            if conn is not None:
+                try:
+                    await asyncio.to_thread(save_index, conn, self, self.fp, vtype)
+                except Exception as e:
+                    logging.getLogger("carpick").warning(json.dumps({"event": "postgres_save_failed", "reason": type(e).__name__}))
         self.bm25 = BM25([f"{c.title} {c.heading} {c.text}" for c in self.chunks])
         from ..graph.store import build_graph  # 그래프는 청크(같은 chunk_id)를 근거로 만든다
         self.graph = build_graph(self.chunks)
+        if conn is not None:
+            await asyncio.to_thread(conn.close)
         return self
 
     def build(self) -> "KnowledgeIndex":

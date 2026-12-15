@@ -220,28 +220,39 @@ def run(graph: KnowledgeGraph, cypher: str, params: dict | None = None, role: st
     except (ValueError, KeyError, TypeError) as e:
         res.error = str(e)
         return res
+    items = []
     for bound, used in kept:
         row = {}
         for c, name in zip(cols, res.columns):
             var, prop = c.split(" AS ")[0].strip().split(".")
             row[name] = _prop(graph, bound[var], prop)
+        items.append((row, sorted({e.evidence for e in used}), list(dict.fromkeys(bound.values()))))
+    finish_rows(res, cols, items, m.group("order"), m.group("dir"), int(m.group("limit")))
+    return res
+
+
+def finish_rows(res: QueryResult, cols: list[str], items: list[tuple[dict, list, list]],
+                order_expr: str | None, order_dir: str | None, limit: int) -> None:
+    """행 후처리 — 메모리 실행기와 Neo4j 실행기가 같은 규칙을 쓴다.
+
+    같은 값의 행이 여러 경로로 나오면 한 행으로 합치고 근거만 모으고, ORDER BY 별칭이 있으면 정렬한 뒤 LIMIT 으로 자른다.
+    items 는 (행 dict, 근거 청크 id 목록, 지나간 노드 id 목록) 의 나열이다.
+    """
+    for row, ev, path in items:
         k = tuple(row.values())
         if k not in {tuple(r.values()) for r in res.rows}:
             res.rows.append(row)
-            res.evidence.append(sorted({e.evidence for e in used}))
-            res.paths.append(list(dict.fromkeys(bound.values())))
+            res.evidence.append(sorted(set(ev)))
+            res.paths.append(path)
         else:  # 같은 행이 다른 근거로 또 나오면 근거만 합친다
             j = [tuple(r.values()) for r in res.rows].index(k)
-            res.evidence[j] = sorted(set(res.evidence[j]) | {e.evidence for e in used})
-    if m.group("order"):
-        var_prop = m.group("order")
-        name = next((n for c, n in zip(cols, res.columns) if c.split(" AS ")[0].strip() == var_prop), None)
+            res.evidence[j] = sorted(set(res.evidence[j]) | set(ev))
+    if order_expr:
+        name = next((n for c, n in zip(cols, res.columns) if c.split(" AS ")[0].strip() == order_expr), None)
         if name:
             order = sorted(range(len(res.rows)), key=lambda i: (res.rows[i][name] is None, res.rows[i][name]),
-                           reverse=(m.group("dir") or "").upper() == "DESC")
+                           reverse=(order_dir or "").upper() == "DESC")
             res.rows, res.evidence, res.paths = ([res.rows[i] for i in order], [res.evidence[i] for i in order],
                                                  [res.paths[i] for i in order])
-    limit = int(m.group("limit"))
     res.rows, res.evidence, res.paths = res.rows[:limit], res.evidence[:limit], res.paths[:limit]
-    return res
 
