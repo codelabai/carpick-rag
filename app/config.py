@@ -32,6 +32,8 @@ class Settings:
     neo4j_uri: str = field(default_factory=lambda: _env("NEO4J_URI"))
     neo4j_username: str = field(default_factory=lambda: _env("NEO4J_USERNAME") or _env("NEO4J_USER"))
     neo4j_password: str = field(default_factory=lambda: _env("NEO4J_PASSWORD"))
+    # 공유 AuraDB 에서 이 프로젝트 그래프를 가리는 scope (무료 인스턴스는 DB 가 하나라 프로젝트별로 나눠 쓴다)
+    neo4j_scope: str = field(default_factory=lambda: _env("NEO4J_SCOPE", "carpickrag"))
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8011"))      # 인가 서버
     resource_uri: str = field(default_factory=lambda: _env("RESOURCE_URI", "https://carpick-rag.local/api"))
     # 토큰 버킷 (Day010): 순간 10회까지 허용, 이후 초당 0.5회씩 충전

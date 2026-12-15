@@ -9,7 +9,9 @@ from app.graph.neo4jstore import MemoryGraphRunner, Neo4jRunner, connect_neo4j, 
 def test_render_injects_role_predicate_and_evidence():
     text, params = render(TEMPLATES["vehicle_recalls"], {"vid": "CP-1003"}, "appraiser")
     assert "__crr1" in text and "__crr2" in text                                   # 관계 변수 주입
-    assert "all(x IN [__crr1, __crr2] WHERE $__cr_role IN x.roles)" in text        # 역할 조건
+    assert "all(x IN [__crr1, __crr2] WHERE x.scope = $__cr_scope AND $__cr_role IN x.roles)" in text   # scope+역할 조건
+    assert "all(n IN [v, m, r] WHERE n.scope = $__cr_scope)" in text                # 노드 scope 조건(공유 AuraDB 분리)
+    assert params["__cr_scope"] == "carpickrag"
     assert params["__cr_role"] == "appraiser"
     assert "AS __cr_ev" in text and "AS __cr_path" in text                         # 근거·경로 수집
     assert "LIMIT 10" in text
@@ -24,13 +26,13 @@ def test_render_reparameterizes_props_injection_safe():
 
 def test_render_not_path_becomes_exists_with_role():
     text, _ = render(TEMPLATES["pending_recalls"], {}, "auditor")
-    assert "NOT EXISTS { MATCH (v)-[__crx:RECALL_DONE]->(r) WHERE $__cr_role IN __crx.roles }" in text
+    assert "NOT EXISTS { MATCH (v)-[__crx:RECALL_DONE]->(r) WHERE __crx.scope = $__cr_scope AND $__cr_role IN __crx.roles }" in text
 
 
 def test_render_without_role_has_no_predicate():
     text, params = render(TEMPLATES["pending_recalls"], {}, None)
     assert "__cr_role" not in params and "roles" not in text
-    assert "NOT EXISTS { MATCH (v)-[:RECALL_DONE]->(r) }" in text
+    assert "NOT EXISTS { MATCH (v)-[__crx:RECALL_DONE]->(r) WHERE __crx.scope = $__cr_scope }" in text  # 역할 없어도 scope 는 항상
 
 
 def test_render_all_templates_are_canonical():
@@ -161,11 +163,16 @@ def test_sync_graph_writes_nodes_edges_with_roles(index):
     driver = SyncDriver(fp=None)
     assert sync_graph(driver, index.graph, "fp-test") == "synced"
     calls = driver.session_obj.tx.calls
-    assert calls[0][0] == "MATCH (n) DETACH DELETE n"                              # 교체는 항상 초기화부터
-    creates = [c for c in calls if "UNWIND" in c[0] and "CREATE (n:" in c[0]]
-    rels = [c for c in calls if "-[:" in c[0]]
+    # 삭제는 자기 scope 안에서만 — 공유 AuraDB 의 다른 프로젝트 그래프를 지우지 않는다
+    assert calls[0][0] == "MATCH ()-[r]->() WHERE r.scope = $scope DELETE r"
+    assert calls[1][0] == "MATCH (n) WHERE n.scope = $scope DELETE n"
+    assert not any("DETACH DELETE" in c[0] or c[0] == "MATCH (n) DETACH DELETE n" for c in calls)
+    creates = [c for c in calls if "UNWIND" in c[0] and "MERGE (n:" in c[0]]
+    rels = [c for c in calls if "-[r:" in c[0]]
     assert creates and rels
-    assert all("roles" in row for _, rows in rels for row in rows["rows"])         # 모든 관계에 역할 목록
+    assert all("scope" in rows for _, rows in creates + rels)                       # 노드·관계에 scope 속성
+    assert all("scope" in row.get("props", {}) for _, rows in creates for row in rows["rows"])
+    assert all("roles" in row for _, rows in rels for row in rows["rows"])          # 모든 관계에 역할 목록
     assert any("_CarpickMeta" in c[0] for c in calls)
 
 

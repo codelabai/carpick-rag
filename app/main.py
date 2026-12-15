@@ -54,8 +54,8 @@ def _setup_graph_runner(index):
     if driver is None:
         return MemoryGraphRunner(index.graph), ""
     try:
-        result = sync_graph(driver, index.graph, index.fp)
-        return Neo4jRunner(driver), result
+        result = sync_graph(driver, index.graph, index.fp, settings.neo4j_scope)
+        return Neo4jRunner(driver, settings.neo4j_scope), result
     except Exception as e:
         log.warning(json.dumps({"event": "neo4j_sync_failed", "reason": type(e).__name__}))
         return MemoryGraphRunner(index.graph), ""

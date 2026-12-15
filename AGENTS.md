@@ -9,7 +9,7 @@
 - 실행: `run.bat` 또는 `.venv/Scripts/python -m streamlit run ui/app.py --server.port 8501` — 인가 서버(:8011)·API(:8010)는 화면이 자동으로 띄운다
   (boot_api, `app/` 코드 해시가 다르면 그 포트의 서버를 **죽이고** 재기동). 8501 이 다른 프로젝트에 쓰이고 있으면 `--server.port` 만 바꾸면 된다.
 - 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (79개, 약 27초. pgserver 없으면 77 pass + 2 skip). 테스트는 `run(write=False)` 라 `eval/report.*` 를 바꾸지 않는다.
-- 선택적 DB: `CARPICK_DATABASE_URL`(Postgres+pgvector, 지식 색인)·`NEO4J_URI`+`NEO4J_PASSWORD`(그래프 질의)·`REDIS_URL`(세션·캐시).
+- 선택적 DB: `CARPICK_DATABASE_URL`(Postgres+pgvector, 지식 색인)·`NEO4J_URI`+`NEO4J_PASSWORD`(그래프 질의, scope 속성으로 공유 AuraDB 분리 — NEO4J_SCOPE 기본 carpickrag, 동기화·질의 모두 scope 안에서만)·`REDIS_URL`(세션·캐시).
   비우거나 연결 실패면 파일·메모리로 자동 전환(파생물이라 안전). 현재 backend 는 `/health` 와 화면 계기판에 표시. pgvector 경로는 pgserver 실DB 로 검증됨, Neo4j 서버·Docker compose 실기동은 미검증.
 - 린트: `.venv/Scripts/python -m pyflakes ui app eval tests`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — 시간 수치만 바뀌었으면 커밋하지 말 것
