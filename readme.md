@@ -7,7 +7,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 ![OAuth](https://img.shields.io/badge/Auth-OAuth%202.1%2BPKCE%2BOIDC-000000?style=flat-square)
 ![GraphRAG](https://img.shields.io/badge/GraphRAG-Text2Cypher-ff6b2c?style=flat-square)
-![Tests](https://img.shields.io/badge/pytest-56%20passed-1f8a70?style=flat-square)
+![Tests](https://img.shields.io/badge/pytest-84%20passed-1f8a70?style=flat-square)
 
 > 가상의 중고차 플랫폼 **카픽모빌리티**의 평가사·상담원이 매물대장·성능점검기록부(스캔)·리콜 공지·감가 기준을
 > 직무 권한에 맞게 찾아 출처와 함께 답을 받는 사내 지식 챗봇입니다. LG CNS AI캠퍼스 「MCP 기반 Agentic AI」 RAG 프로젝트 예시(0조).
@@ -39,11 +39,13 @@
 
 | 골든셋 | Ragas 4지표 (게이트 0.85) | 정보 유출 | 개인정보 원문 | p95 | 테스트 |
 |---|---|---|---|---|---|
-| **25 / 25** | 1.0 · 0.982 · 0.905 · 0.911 **전체 통과** | **0건** | **0건** | **11ms** | **79 passed** |
+| **25 / 25** | 1.0 · 0.982 · 0.905 · 0.911 **전체 통과** | **0건** | **0건** | **11ms** | **84 passed** |
 
 ---
 
 ## 2. 데모
+
+로그인은 아이디·비밀번호(OAuth 2.1 인가 코드 + PKCE)입니다. 시연 모드(기본, `DEMO_LOGIN=1`)에서는 로그인 화면의 작업자 출입증 3장으로 바로 들어갈 수 있고, `DEMO_LOGIN=0` 이면 로그인 폼만 보입니다. 연속 5회 실패하면 5분 잠기고, `audit:read` 권한 상승은 비밀번호를 다시 입력해야 10분간 열립니다.
 
 ### 같은 질문, 다른 권한
 
@@ -79,7 +81,7 @@
 | **이오리** | 데이터 엔지니어 | ① 인입 | 가상 문서 15종(6개 형식), 공통 Element, OCR 폴백, 마스킹(차량번호), 청킹 4종 | `app/ingest/` `data/` |
 | **박미금** | 검색 엔지니어 | ②③ 검색·그래프 | 3채널 하이브리드, 리랭커, 그래프 스키마·추출 검증, Text2Cypher·Cypher 실행기 | `app/search/` `app/graph/` |
 | **홍기흥** | 백엔드 엔지니어 | ⑤ 보안·API | 인가 서버(PKCE·OIDC), PRM·step-up, 토큰 버킷, SSE·WebSocket, 배포 | `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가 | '검차 베이' UI(검차 라인·작업자 출입증·계기판 경고등·BAY 메뉴·도로표지 경로, Tailwind 반응형), Ragas·보정·비교 실험, pytest 79개 | `ui/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가 | '검차 베이' UI(검차 라인·작업자 출입증·계기판 경고등·BAY 메뉴·도로표지 경로, Tailwind 반응형), Ragas·보정·비교 실험, pytest 84개 | `ui/` `eval/` `tests/` |
 
 ---
 
@@ -248,7 +250,7 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 ## 9. 테스트 방법과 결과
 
 ```bash
-.venv\Scripts\python -m pytest -q        # 79 passed (약 27초, pgserver 없으면 77 passed + 2 skipped)
+.venv\Scripts\python -m pytest -q        # 84 passed (약 27초, pgserver 없으면 82 passed + 2 skipped)
 .venv\Scripts\python -m eval.run_eval    # eval/report.json · report.md
 ```
 
@@ -257,7 +259,7 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 | `test_ingest.py` | 11 | 6개 형식, OCR 3가지 결과, 마스킹(조사 회귀), 청크 권한, 청킹 4종 |
 | `test_search_graph.py` | 11 | 권한 사전 필터(골든셋 × 역할), 그래프 채널, 스키마 거부, Text2Cypher, NOT 경로, Cypher 검사 |
 | `test_answer.py` | 12 | 거부, 감가 계산값, 도구 권한, 인용 무결성, 멀티턴, 캐시 역할 분리, TTL, 토큰 버킷 |
-| `test_oauth.py` | 7 | PKCE, id_token nonce·aud, 코드 재사용, 인가 거부 4종, step-up scope |
+| `test_oauth.py` | 12 | PKCE, id_token nonce·aud, 코드 재사용, 인가 거부 4종, step-up scope, 로그인 잠금·실패 횟수 초기화·계정별 솔트·기본 scope·step-up 10분 토큰과 감사 기록 |
 | `test_api.py` | 13 | 인증 실패 6종, PRM, step-up, SSE, WebSocket, 429, 매물·그래프, Cypher 콘솔 |
 | `test_eval.py` | 2 | 골든셋·게이트·유출·보정, kappa |
 
@@ -288,6 +290,8 @@ Day 번호와 코드 위치의 전체 대응표: [docs/00_커리큘럼_Day_매�
 | 토큰 오용 (Confused Deputy) | aud 바인딩, id_token·access_token aud 분리 | 인증 실패 6종 |
 | 코드 가로채기 | PKCE S256, 코드 1회용·60초, redirect_uri 정확히 일치 | `test_wrong_verifier_and_code_reuse` |
 | 비밀 값 | `.env`·Streamlit Secrets, 저장소에 키 없음 | `.gitignore` |
+| 무차별 대입·계정 탈취 | 계정별 솔트 PBKDF2, 연속 5회 실패 시 5분 잠금(429 + Retry-After), 없는 아이디도 같은 시간 해시 | `test_lockout_after_repeated_failures` |
+| 열어 둔 화면에서 민감 권한 사용 | `audit:read` 권한 상승은 비밀번호 재입력 + 10분 토큰, 로그인·실패·잠금·권한 상승 감사 기록 | `test_step_up_token_is_short_lived_and_audited` |
 
 ---
 
@@ -358,7 +362,7 @@ carpick-rag/
 ├─ ui/             app.py(부팅·라우터) · cr_public(랜딩) · cr_shell(셸·상담) · cr_pages(BAY 02~06) · cr_client(API·OAuth·SSE)
 │                  cr_components(도로표지·번호판·평면도·속도계) · theme.css · tailwind.* · assets/(로고·파비콘)    (최강남)
 ├─ eval/           golden.jsonl(25) · calibration.jsonl · ragas_lite · compare · run_eval   (최강남)
-├─ tests/          pytest 79개                                                              (최강남)
+├─ tests/          pytest 84개                                                              (최강남)
 ├─ data/           make_data.py · manifest.json · raw/(15종: xlsx·scan·html·md·pptx·hwpx)   (이오리)
 ├─ docs/           00 Day 매핑 · 01~06 단계 문서 · images/
 ├─ streamlit_app.py · run.bat · Dockerfile · docker-compose.yml · requirements.txt
@@ -378,6 +382,7 @@ carpick-rag/
 | 기본 인메모리 색인·그래프 | 대용량·다중 서버 불가 | `CARPICK_DATABASE_URL`·`NEO4J_URI` 설정으로 PostgreSQL+pgvector·Neo4j 사용(이미 구현) — pgvector 경로는 pgserver 실DB 로 검증, Neo4j 서버 연결은 미검증 |
 | 인가 서버 키를 기동마다 생성 | 재시작하면 기존 토큰 무효 | OIDC 제품·키 회전 |
 | Docker compose·Neo4j 서버 실연결 미검증 | 작성 PC 에 Docker·Neo4j 서버 없음 (Postgres·pgvector 는 pgserver 로 검증) | 해당 환경에서 compose·AuraDB 검증 |
+| 로그인은 과정 범위(Day009~017)까지 | 2단계 인증·사내 SSO·접속기록 보관 기준 미구현, 잠금 상태는 프로세스 메모리 | `docs/06` '상용 전환 체크리스트 — 로그인·접근 통제' 순서로 사내 IdP(OIDC)·MFA·공유 잠금 저장소 |
 
 ### 최종 프로젝트 carpick 으로
 

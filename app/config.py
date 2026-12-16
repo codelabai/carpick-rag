@@ -36,6 +36,11 @@ class Settings:
     neo4j_scope: str = field(default_factory=lambda: _env("NEO4J_SCOPE", "carpickrag"))
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8011"))      # 인가 서버
     resource_uri: str = field(default_factory=lambda: _env("RESOURCE_URI", "https://carpick-rag.local/api"))
+    # 로그인 보호(Day010 제한 · Day016 step-up) — 연속 실패가 이만큼이면 그 아이디를 잠근다. 시연 비밀번호는 환경 변수로 바꾼다.
+    login_max_fails: int = field(default_factory=lambda: int(_env("LOGIN_MAX_FAILS", "5")))
+    login_lock_sec: int = field(default_factory=lambda: int(_env("LOGIN_LOCK_SEC", "300")))
+    demo_password: str = field(default_factory=lambda: _env("DEMO_PASSWORD", "demo1234"))
+    state_dir: Path = field(default_factory=lambda: Path(_env("STATE_DIR") or ROOT / "data" / "state"))  # 로그인 감사 기록(git 무시)
     # 토큰 버킷 (Day010): 순간 10회까지 허용, 이후 초당 0.5회씩 충전
     bucket_capacity: int = 10
     bucket_refill_per_sec: float = 0.5

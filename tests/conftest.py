@@ -1,10 +1,12 @@
 import os
+import tempfile
 
 # 테스트는 항상 모의 LLM·메모리 저장소로 — 환경에 키·URL 이 있어도 실제 서비스를 부르지 않는다(결과가 결정적이어야 한다).
 # load_dotenv 는 이미 있는 환경 변수를 덮지 않으므로, app 을 import 하기 전에 빈 값으로 고정한다.
 for _k in ("OPENAI_API_KEY", "GEMINI_API_KEY", "CARPICK_DATABASE_URL", "DATABASE_URL",
            "NEO4J_URI", "NEO4J_USERNAME", "NEO4J_USER", "NEO4J_PASSWORD", "REDIS_URL"):
     os.environ[_k] = ""
+os.environ["STATE_DIR"] = tempfile.mkdtemp(prefix="auth-test-")  # 로그인 감사 기록을 저장소 data/state 에 남기지 않게
 
 from urllib.parse import parse_qs, urlparse
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from cr_client import PERSONAS, do_login, health, local_report, ss
+from cr_client import DEMO, DEMO_PASSWORD, LOCK_HINT, PERSONAS, health, local_report, login, ss
 from cr_components import (brand, esc, icon, totop, inspection_line, pass_card, pill, plate, route_badge, route_cards, route_sign, scope_chip,
                            show, tbl, unsplash)
 from cr_shell import system_popover
@@ -98,28 +98,37 @@ def hero(h: dict) -> None:
 
 
 def gate() -> None:
+    """출입: 아이디·비밀번호 로그인(OAuth 2.1 인가 코드 + PKCE). 시연 모드(DEMO_LOGIN, 기본 켜짐)에서만 시연 출입증 목록이 보이고,
+    출입증 버튼도 시연 비밀번호로 같은 로그인 경로를 탄다. DEMO_LOGIN=0 이면 상용 화면처럼 로그인 폼만 남는다."""
     with st.container(key="gate"):
+        head = ("작업자 출입증을 고르세요", "역할마다 열람할 수 있는 문서와 쓸 수 있는 도구가 달라요. "
+                "같은 질문을 서로 다른 출입증으로 물어보면 <b class='text-ink'>권한 3겹</b>(scope · 문서 · 문단)이 어떻게 작동하는지 보여요. "
+                f"지금은 <b class='text-ink'>시연 모드</b>라 출입증으로 바로 들어가요(비밀번호 {esc(DEMO_PASSWORD)}).") if DEMO else                ("작업자 로그인", "사내 계정으로 로그인하세요. 역할마다 열람할 수 있는 문서와 쓸 수 있는 도구가 달라요.")
         show("<div id='gate' class='mx-auto mb-2 max-w-3xl text-center'>"
              f"<div class='cr-eyebrow justify-center'>{icon('fa-id-card')}STAFF PASS</div>"
-             "<div class='cr-title mt-2 text-[1.7rem] md:text-[2.15rem]'>작업자 출입증을 고르세요</div>"
-             "<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>역할마다 열람할 수 있는 문서와 쓸 수 있는 도구가 달라요. "
-             "같은 질문을 서로 다른 출입증으로 물어보면 <b class='text-ink'>권한 3겹</b>(scope · 문서 · 문단)이 어떻게 작동하는지 보여요.</p></div>")
+             f"<div class='cr-title mt-2 text-[1.7rem] md:text-[2.15rem]'>{head[0]}</div>"
+             f"<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>{head[1]}</p></div>")
         if ss.flash:
             st.info(ss.flash, icon=":material/schedule:")
             ss.flash = None
-        cols = st.columns(3)
-        for col, p in zip(cols, PERSONAS):
-            with col, st.container(key=f"role_{p['avatar']}"):
-                show(pass_card(p))
-                if st.button(f"{p['name']} 출입증으로 시작", key=p["username"], type="primary", width="stretch", icon=":material/badge:"):
-                    do_login(p["username"], p["scope"])
-    with st.container(key="directlogin"), st.expander("직접 로그인 · OAuth 2.1 인가 코드 + PKCE", icon=":material/key:"):
+        if DEMO:
+            cols = st.columns(3)
+            for col, p in zip(cols, PERSONAS):
+                with col, st.container(key=f"role_{p['avatar']}"):
+                    show(pass_card(p))
+                    if st.button(f"{p['name']} 출입증으로 시작", key=p["username"], type="primary", width="stretch", icon=":material/badge:")                             and login(p["username"], DEMO_PASSWORD):
+                        st.rerun()
+    with st.container(key="directlogin"):
+        show(f"<div class='mb-1 flex items-center gap-2 text-[.9rem] font-bold text-ink'>{icon('fa-key', 'text-hwy')}"
+             "계정으로 로그인 <span class='text-[.76rem] font-medium text-sub'>· OAuth 2.1 인가 코드 + PKCE</span></div>")
         with st.form("login"):
-            u = st.text_input("아이디", "lee.cs")
-            pw = st.text_input("비밀번호", "demo1234", type="password")
-            sc = st.text_input("요청 scope", "openid kb:read", help="역할마다 scope 상한이 있어요 — 상담원은 pricing:read 를 받을 수 없어요")
-            if st.form_submit_button("로그인", type="primary"):
-                do_login(u, sc, pw)
+            u = st.text_input("아이디", placeholder="lee.cs")
+            pw = st.text_input("비밀번호", type="password")
+            if st.form_submit_button("로그인", type="primary", width="stretch") and login(u.strip(), pw):
+                st.rerun()
+        show(f"<div class='text-[.74rem] leading-relaxed text-sub'>{icon('fa-circle-info', 'text-muted')} 로그인 {LOCK_HINT} · "
+             "감사 로그 같은 민감한 권한은 비밀번호를 다시 입력해야 10분간 열려요"
+             + (" · 상용 화면에는 위 출입증 목록이 없어요(DEMO_LOGIN=0)" if DEMO else "") + "</div>")
 
 
 def abac() -> None:

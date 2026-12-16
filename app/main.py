@@ -28,6 +28,7 @@ from .config import ROOT, settings
 from .graph.cypher import text2cypher
 from .ingest.index import KnowledgeIndex
 from .search.retriever import search
+from .security import authlog
 from .security.ratelimit import TokenBucket
 from .security.tokens import ROLE_LABEL, TokenError, User, verify
 
@@ -316,7 +317,8 @@ def depreciation(vid: str, user: User = Depends(require("kb:read", "pricing:read
 def audit_conversations(user: User = Depends(require("audit:read")), s: RagService = Depends(svc)):
     """품질감사 전용 (Day016). audit:read 없는 토큰은 403 insufficient_scope + 필요 scope 힌트를 받는다.
     화면은 그 힌트로 인가 서버에 더 넓은 scope 를 다시 요청(step-up)한 뒤 재시도한다."""
-    return {"auditor": user.username, "activity": s.store.all_activity(), "cache": s.cache.stats()}
+    return {"auditor": user.username, "activity": s.store.all_activity(), "cache": s.cache.stats(),
+            "auth": authlog.recent()}  # 로그인·권한 상승 기록(인가 서버가 남긴 파일)
 
 
 @app.get("/history")

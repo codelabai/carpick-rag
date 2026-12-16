@@ -8,3 +8,4 @@ data/index/
 _tmp/
 .pip.log
 node_modules/
+data/state/

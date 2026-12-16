@@ -43,6 +43,7 @@ def test_stepup_audit(client, auth):
     client.post("/chat", json=Q, headers=auth("lee.cs"))
     ok = client.get("/audit/conversations", headers=auth("park.qa", "openid kb:read pricing:read audit:read"))
     assert ok.status_code == 200 and any(a["user"] == "lee.cs" for a in ok.json()["activity"])
+    assert isinstance(ok.json()["auth"], list)   # 인가 서버가 남긴 로그인·권한 상승 기록도 함께 본다
 
 
 def test_pricing_scope(client, auth):
